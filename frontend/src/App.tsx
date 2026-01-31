@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import HomePage from "./pages/HomePage";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -8,8 +8,15 @@ import Generate from "./pages/Generate";
 import YtPreview from "./pages/YtPreview";
 import MyGeneration from "./pages/MyGeneration";
 import Login from "./components/Login";
+import { useEffect } from "react";
 
 export default function App() {
+
+    const {pathname} = useLocation();
+    
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, [pathname])
     return (
         <>
             <LenisScroll />

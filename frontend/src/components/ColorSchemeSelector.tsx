@@ -1,4 +1,3 @@
-import React from 'react'
 import { colorSchemes } from '../assets/assets';
 
 const ColorSchemeSelector = ({value, onChange} : {value: string;
