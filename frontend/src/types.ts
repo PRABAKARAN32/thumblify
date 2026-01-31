@@ -10,8 +10,8 @@ export interface TestimonialCardProps {
 }
 
 export interface ITestimonial {
-    image: string;
-    name: string;
+    image_url: string;
+    title: string;
     handle: string;
     date: string;
     quote: string;
