@@ -139,7 +139,7 @@ const Generate = () => {
                             <button className='text-[15px] w-full py-3.5 rounded-xl font-medium
                             bg-linear-to-b from-pink-500 to-pink-600
                             hover:from-pink-700 disabled:cursor-not-allowed
-                            transition-colors'>
+                            transition-colors' onClick={handleGenerate} disabled={loading} >
                                 {loading ? 'Generating...' : 'Generate Thumbnail'}
                             </button>
                         )}

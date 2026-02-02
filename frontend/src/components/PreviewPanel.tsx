@@ -17,17 +17,19 @@ const PreviewPanel = ({thumbnail, isLoading, aspectRatio} :
     }
   return (
     <div className='relative mx-auto w-full max-w-2xl'>
-        <div className={`relative overflow-hidden ${aspectClasses[aspectRatio]}`}>
+        <div className={`relative overflow-hidden flex items-center justify-center ${aspectClasses[aspectRatio]}`}>
             {/* Loading State */}
             {isLoading && (
-                <div>
-                    <Loader2Icon className='size-8 animate-spin text-zinc-400' />
-                    <div className='text-center'>
-                        <p className='text-sm font-medium text-zinc-200'>AI is creating your thumbnail...</p>
-                        <p className='mt-1 text-xs text-zinc-400'>This may take a 10-29 seconds.</p>
-                    </div>
-                </div>
-            )}
+  <div className="flex flex-col items-center justify-center gap-3 text-center">
+    <Loader2Icon className="size-8 animate-spin text-zinc-400" />
+    <p className="text-sm font-medium text-zinc-200">
+      AI is creating your thumbnail...
+    </p>
+    <p className="text-xs text-zinc-400">
+      This may take 10–29 seconds.
+    </p>
+  </div>
+)}
 
             {/* Image Preview */}
             {!isLoading && thumbnail?.image_url && (
@@ -58,7 +60,7 @@ const PreviewPanel = ({thumbnail, isLoading, aspectRatio} :
                     </div>
 
                     <div className='px-4 text-center'>
-                        <p className='font text-zinc-200'>Generate your first thumbnail</p>
+                        <p className='font-medium text-zinc-200'>Generate your first thumbnail</p>
                         <p className='mt-1 text-xs text-zinc-400'>Fill out the form and click Generate</p>
                     </div>
 
