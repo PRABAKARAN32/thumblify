@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 export interface IThumbnail extends Document {
-
+    _id: string;
     userId: string;
     title: string;
     description?: string;
@@ -30,7 +30,8 @@ const ThumbnailSchema = new mongoose.Schema<IThumbnail>(
     prompt_used: { type: String },
     user_prompt: { type: String },
     isGenerating: { type: Boolean, default: true }
-    }
+    },
+    { timestamps: true }
 );
 
 
