@@ -1,13 +1,23 @@
-import { useState } from 'react'
-import { useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { colorSchemes, type AspectRatio, type IThumbnail, type ThumbnailStyle } from '../assets/assets';
 import SoftBackdrop from '../components/SoftBackdrop';
 import AspectRatioSelector from '../components/AspectRatioSelector';
 import StyleSelector from '../components/StyleSelector';
+import { useAuth } from '../context/AuthContext';
+import toast from 'react-hot-toast';
+import api from '../configs/api';
+import ColorSchemeSelector from '../components/ColorSchemeSelector';
+import PreviewPanel from '../components/PreviewPanel';
 
 const Generate = () => {
 
     const {id} = useParams();
+    const { pathname} = useLocation();
+    const navigate = useNavigate();
+    const {isLoggedIn} = useAuth();
+
+
     const [title, setTitle] = useState("");
     const [additionalDetails, setAdditionalDetails] = useState("");
     const [thumbnail, setThumbnail] = useState<IThumbnail | null>(null);
@@ -18,6 +28,66 @@ const Generate = () => {
     const [style, setStyle] = useState<ThumbnailStyle>('Bold & Graphic');
 
     const [styleDropdownOpen, setStyleDropdownOpen] = useState(false);
+
+    const handleGenerate = async () => {
+        if(!isLoggedIn) return toast.error("Please login to generate thumbnails.")
+            if(!title.trim()) return toast.error("Title is required to generate thumbnail.")
+                setLoading(true);
+        
+        const api_payload = {
+            title,
+            prompt: additionalDetails,
+            style,
+            aspect_ratio: aspectRatio,
+            color_scheme: colorSchemeId,
+            text_overlay: true,   
+        }
+
+        const {data} = await api.post("/api/thumbnail/generate", api_payload);
+        if(data.thumbnail){
+            navigate('/generate/' + data.thumbnail.id);
+            toast.success(data.message);
+        }
+
+    }
+
+    const fetchThumbnail = async () => {
+        try {
+
+            const { data } = await api.get(`/api/user/thumbnail/${id}`);
+            setThumbnail(data?.thumbnail as IThumbnail);
+            setLoading(!data?.thumbnail?.image_url);
+            setAdditionalDetails(data?.thumbnail?.user_prompt);
+            setTitle(data?.thumbnail?.title);
+            setColorSchemeId(data?.thumbnail?.color_scheme);
+            setColorSchemeId(data?.thumbnail?.color_scheme);
+            setAspectRatio(data?.thumbnail?.aspect_ratio);
+            setStyle(data?.thumbnail?.style);
+            
+        } catch (error : any) {
+
+            console.log("Fetch Thumbnail Error:", error);
+            toast.error(error?.response?.data?.message || "Failed to fetch thumbnail. Please try again.");
+        }
+    }
+    
+    useEffect(() => {
+        if(isLoggedIn && id){
+            fetchThumbnail();
+        }
+        if(id && loading && isLoggedIn){
+            const interval = setInterval(() => {
+                fetchThumbnail();
+            },5000);
+            return () => clearInterval(interval);
+        }
+    }, [id, loading, isLoggedIn]);
+
+    useEffect(() => {
+        if(!id && thumbnail){
+            setThumbnail(null);
+        }
+    }, [pathname]);
   return (
     <>
     <SoftBackdrop />
@@ -49,6 +119,7 @@ const Generate = () => {
                             <StyleSelector value={style} onChange={setStyle} 
                             isOpen={styleDropdownOpen} setIsOpen={setStyleDropdownOpen} />
                             {/* ColorSchemeSelector */}
+                            <ColorSchemeSelector value={colorSchemeId} onChange={setColorSchemeId} />
 
                             {/* DETAILS /*/}
                             <div className='space-y-2'>
@@ -75,6 +146,15 @@ const Generate = () => {
                     </div>
                 </div>
                 {/*RIGHT PANAL */}
+                <div>
+                    <div className='p-6 rounded-2xl bg-white/8 border border-white/10 shadow-xl'>
+                    <h2 className='text-lg font-semibold text-zinc-100 mb-4'>
+                        Preview
+                    </h2>
+                    <PreviewPanel thumbnail={thumbnail} isLoading={loading} aspectRatio={aspectRatio} />
+
+                    </div>
+                </div>
 
             </div>
 

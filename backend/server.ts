@@ -5,6 +5,8 @@ import connectDB  from './configs/db.js';
 import session from 'express-session';
 import MongoStore from 'connect-mongo';
 import AuthRoutes from './routs/AuthRoutes.js';
+import ThumbnailRoutes from './routs/ThumbnailRoutes.js';
+import UserRouts from './routs/UserRouts.js';
 
 declare module 'express-session' {
     interface SessionData {
@@ -46,6 +48,8 @@ app.get('/', (req: Request, res: Response) => {
 });
 
 app.use('/api/auth', AuthRoutes);
+app.use('/api/thumbnail', ThumbnailRoutes);
+app.use('/api/user', UserRouts);
 
 const port = process.env.PORT || 3000;
 
