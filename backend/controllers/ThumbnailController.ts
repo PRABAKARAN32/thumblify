@@ -92,10 +92,45 @@ export const generateThumbnail = async (req: Request, res: Response) => {
 
         let finalBuffer: Buffer | null = null;
 
-        for(const part of parts) {
-           if(part.inlineData) {
-            finalBuffer = Buffer.from(part.inlineData, 'base64');
-           }
+        for (const part of parts) {
+            const inlineData = part.inlineData;
+            if (!inlineData) continue;
+
+            const data = inlineData.data;
+
+            if (typeof data === 'string') {
+                // base64 string
+                finalBuffer = Buffer.from(data, 'base64');
+            } 
+            else if (Buffer.isBuffer(data)) {
+                // already a Buffer
+                finalBuffer = data;
+            }
+            else if (data instanceof Uint8Array) {
+                // binary Uint8Array
+                finalBuffer = Buffer.from(data);
+            } 
+            else if (data?.data instanceof Uint8Array) {
+                // wrapped binary
+                finalBuffer = Buffer.from(data.data);
+            }
+            else if (typeof data === 'object' && data !== null) {
+                // Handle plain object with potential buffer data
+                if (data._buf && data._buf instanceof Uint8Array) {
+                    finalBuffer = Buffer.from(data._buf);
+                } else if (Array.isArray(data)) {
+                    finalBuffer = Buffer.from(data);
+                } else {
+                    // Try to convert object to Uint8Array
+                    console.log('Unexpected data format:', typeof data, data);
+                    const values = Object.values(data);
+                    if (values.length > 0 && typeof values[0] === 'number') {
+                        finalBuffer = Buffer.from(Object.values(data) as number[]);
+                    }
+                }
+            }
+            
+            if (finalBuffer) break; // Found valid data, exit loop
         }
 
         const filename = `final-output-${Date.now()}.png`;

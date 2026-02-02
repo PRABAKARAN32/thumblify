@@ -22,20 +22,21 @@ const MyGeneration = () => {
   const [thumbnails, setThumbnails] = useState<IThumbnail[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const fetchThumbnails = async () => {
-    try {
-      setLoading(true);
-      const { data } = await api.get('/api/user/thumbnail');
-      setThumbnails(data.thumbnail || [])
-    } catch (error : any) {
-      console.log(error);
-      toast.error(error?.response?.data?.message || error.message)
-    }
-    finally{
-      setLoading(false);
-    }
-    
-  };
+const fetchThumbnails = async () => {
+  try {
+    setLoading(true);
+    const { data } = await api.get('/api/user/thumbnails');
+    console.log('API Response:', data);  // ✅ Add this
+    console.log('Thumbnails:', data.thumbnails);  // ✅ Add this
+    setThumbnails(data.thumbnails || [])
+  } catch (error : any) {
+    console.log(error);
+    toast.error(error?.response?.data?.message || error.message)
+  }
+  finally{
+    setLoading(false);
+  }
+};
 
   const handleDownload = (image_url: string) => {
     const link = document.createElement('a');

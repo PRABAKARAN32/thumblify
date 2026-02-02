@@ -1,0 +1,98 @@
+.
+├── backend
+│   ├── configs
+│   │   ├── ai.ts
+│   │   └── db.ts
+│   ├── controllers
+│   │   ├── AuthControllers.ts
+│   │   ├── ThumbnailController.ts
+│   │   └── UserController.ts
+│   ├── images
+│   │   ├── final-output-1770046606243.png
+│   │   └── final-output-1770046803407.png
+│   ├── middlewares
+│   │   └── auth.ts
+│   ├── models
+│   │   ├── Thumbnail.ts
+│   │   └── User.ts
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── routs
+│   │   ├── AuthRoutes.ts
+│   │   ├── ThumbnailRoutes.ts
+│   │   └── UserRouts.ts
+│   ├── server.ts
+│   └── tsconfig.json
+├── dummy.txt
+└── frontend
+    ├── eslint.config.js
+    ├── index.html
+    ├── public
+    │   ├── assets
+    │   │   ├── features-showcase-1.png
+    │   │   ├── features-showcase-2.png
+    │   │   ├── footer-logo.svg
+    │   │   ├── hero-section-showcase.png
+    │   │   ├── logo.svg
+    │   │   ├── shape-icon.svg
+    │   │   ├── thumb-icon.svg
+    │   │   └── zap-icon.svg
+    │   ├── favicon.svg
+    │   ├── hero_img.png
+    │   └── logo.svg
+    ├── README.md
+    ├── src
+    │   ├── App.tsx
+    │   ├── assets
+    │   │   ├── assets.ts
+    │   │   ├── prompts-for-backend.txt
+    │   │   ├── thumb_1.jpg
+    │   │   ├── thumb_2.jpg
+    │   │   ├── thumb_3.jpg
+    │   │   ├── thumb_4.jpg
+    │   │   ├── thumb_5.jpg
+    │   │   ├── thumb_6.jpg
+    │   │   └── thumb_7.jpg
+    │   ├── components
+    │   │   ├── AspectRatioSelector.tsx
+    │   │   ├── ColorSchemeSelector.tsx
+    │   │   ├── Footer.tsx
+    │   │   ├── LenisScroll.tsx
+    │   │   ├── Login.tsx
+    │   │   ├── Navbar.tsx
+    │   │   ├── PreviewPanel.tsx
+    │   │   ├── SectionTitle.tsx
+    │   │   ├── SoftBackdrop.tsx
+    │   │   ├── StyleSelector.tsx
+    │   │   ├── TestimonialCard.tsx
+    │   │   └── TiltImage.tsx
+    │   ├── configs
+    │   │   └── api.ts
+    │   ├── context
+    │   │   └── AuthContext.tsx
+    │   ├── data
+    │   │   ├── features.tsx
+    │   │   ├── footer.ts
+    │   │   ├── navlinks.ts
+    │   │   ├── pricing.ts
+    │   │   └── testimonial.ts
+    │   ├── globals.css
+    │   ├── main.tsx
+    │   ├── pages
+    │   │   ├── Generate.tsx
+    │   │   ├── HomePage.tsx
+    │   │   ├── MyGeneration.tsx
+    │   │   └── YtPreview.tsx
+    │   ├── sections
+    │   │   ├── ContactSection.tsx
+    │   │   ├── CTASection.tsx
+    │   │   ├── FeaturesSection.tsx
+    │   │   ├── HeroSection.tsx
+    │   │   ├── PricingSection.tsx
+    │   │   └── TestimonialSection.tsx
+    │   └── types.ts
+    ├── tsconfig.app.json
+    ├── tsconfig.json
+    ├── tsconfig.node.json
+    └── vite.config.ts
+
