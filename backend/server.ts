@@ -20,13 +20,29 @@ await connectDB();
 
 const app = express();
 
+const allowedOrigins = [
+    'http://localhost',
+    'http://localhost:80',
+    'http://localhost:5173',
+    'http://localhost:3000',
+];
 
-
-app.use(cors({
-    origin: ['http://localhost:5173', 'http://localhost:3000'],
+const corsOptions = {
+    origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+        // Allow server-to-server requests or tools with no Origin header.
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+            return;
+        }
+        callback(new Error('Not allowed by CORS'));
+    },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+};
 
-}))
+app.use(cors(corsOptions))
+app.options(/.*/, cors(corsOptions));
 
 app.use(session({
     secret: process.env.SESSION_SECRET as string,
