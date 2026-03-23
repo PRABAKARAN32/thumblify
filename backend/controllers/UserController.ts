@@ -1,11 +1,6 @@
 import { Request, Response } from 'express';
 import Thumbnail from '../models/Thumbnail.js';
 
-// Define params type
-interface ThumbnailParams {
-    id: string;
-}
-
 // Controller to get All User Thumbnails
 export const getUsersThumbnails = async (req: Request, res: Response) => {
     try {
@@ -23,12 +18,12 @@ export const getUsersThumbnails = async (req: Request, res: Response) => {
 
 // Controller to get Single Thumbnail of a User
 export const getThumbnailbyId = async (
-    req: Request<ThumbnailParams>,  // ✅ Type the params
+    req: Request,
     res: Response
 ) => {
     try {
         const { userId } = req.session;
-        const { id } = req.params;
+        const { id } = req.params as { id?: string };
         
         // ✅ Validate
         if (!id || id === 'undefined') {

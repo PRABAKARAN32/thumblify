@@ -69,6 +69,10 @@ app.use('/api/user', UserRouts);
 
 const port = process.env.PORT || 3000;
 
+if (!process.env.SESSION_SECRET) {
+    throw new Error("SESSION_SECRET is missing");
+}
+
 app.listen(port, () => {
     console.log(`Server is running at http://localhost:${port}`);
 });
