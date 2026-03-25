@@ -100,7 +100,7 @@ stages:
       junit: backend/coverage/junit.xml
   allow_failure: true
 
-.frontend-build:
+frontend-build:
   stage: build
   image: node:22.14.0-alpine
   script:
@@ -115,7 +115,7 @@ stages:
       - frontend/dist/
     expire_in: 3 days
   
-.backend-build:
+backend-build:
   stage: build
   image: node:22.14.0-alpine
   script:
@@ -130,7 +130,7 @@ stages:
       - backend/dist/
     expire_in: 3 days
 
-.docker-build:
+docker-build:
   stage: docker-build
   image: docker:24.0.5
   services:
@@ -168,15 +168,15 @@ docker-scan:
     - mkdir -p frontend backend
 
     - echo "Pulling frontend image..."
-    - docker pull "$DOCKER_USERNAME/thumblify-frontend-test:2408657033"
+    - docker pull "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
     - echo "Pulling backend image..."
-    - docker pull "$DOCKER_USERNAME/thumblify-backend-test:2408657033"
+    - docker pull "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
 
     - echo "Scanning frontend image..."
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/frontend":/scan aquasec/trivy:0.69.3 image --exit-code 1 --severity HIGH,CRITICAL --format json -o /scan/scan-results.json "$DOCKER_USERNAME/thumblify-frontend-test:2408657033"
+    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/frontend":/scan aquasec/trivy:0.69.3 image --exit-code 1 --severity HIGH,CRITICAL --format json -o /scan/scan-results.json "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
 
     - echo "Scanning backend image..."
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/backend":/scan aquasec/trivy:0.69.3 image --exit-code 1 --severity HIGH,CRITICAL --format json -o /scan/scan-results.json "$DOCKER_USERNAME/thumblify-backend-test:2408657033"
+    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/backend":/scan aquasec/trivy:0.69.3 image --exit-code 1 --severity HIGH,CRITICAL --format json -o /scan/scan-results.json "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
 
   artifacts:
     when: always
@@ -184,7 +184,7 @@ docker-scan:
       - frontend/scan-results.json
       - backend/scan-results.json
     expire_in: 3 days
-.docker-push:
+docker-push:
   stage: docker-push
   image: docker:24.0.5
   services:
@@ -203,7 +203,7 @@ docker-scan:
   
 #To prevent storage overflow, we delete the image after pushing to docker hub and scanning it for vulnerabilities.
 #We can always pull it back if we need to.
-.docker-hub-image-delete:
+docker-hub-image-delete:
   stage: docker-push
   image: docker:24.0.5
   services:
