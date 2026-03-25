@@ -145,7 +145,7 @@ docker-build:
     - cd ../backend
     - docker build -t $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID .
     - chmod +x scripts/check.sh
-    - scripts/check.sh $CI_PIPELINE_ID $MONGODB_URI $SESSION_SECRET $GEMINI_API_KEY
+    - scripts/check.sh $CI_PIPELINE_ID $MONGODB_URI $SESSION_SECRET $GEMINI_API_KEY $DOCKER_USERNAME
     - docker push $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
     - docker push $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
   dependencies:
