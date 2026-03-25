@@ -139,7 +139,6 @@ docker-build:
     - apk add --no-cache docker-cli
     - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
     - ls -la
-    - cat /etc/*os*
   script:
     - cd frontend
     - docker build -t $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID .

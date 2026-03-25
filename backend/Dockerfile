@@ -8,6 +8,7 @@ RUN npm install
 COPY . .
 
 RUN npm run build
+RUN apk add --no-cache curl
 
 EXPOSE 3000
 
