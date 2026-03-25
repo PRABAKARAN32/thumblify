@@ -6,6 +6,7 @@ CI_PIPELINE_ID=$1
 MONGODB_URI=$2
 SESSION_SECRET=$3
 GEMINI_API_KEY=$4
+DOCKER_USERNAME=$5
 
 CONTAINER_NAME="backend"
 PORT=3000
@@ -33,7 +34,7 @@ docker run -d \
   -e MONGODB_URI="$MONGODB_URI" \
   -e SESSION_SECRET="$SESSION_SECRET" \
   -e GEMINI_API_KEY="$GEMINI_API_KEY" \
-  thumblify-backend-test:$CI_PIPELINE_ID
+  $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
 
 echo "Waiting for backend container to be ready on port $PORT..."
 
