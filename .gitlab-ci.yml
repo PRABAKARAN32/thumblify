@@ -168,20 +168,20 @@ docker-scan:
     - mkdir -p frontend backend
     - echo "Scanning frontend image..."
     - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-        -v $PWD/frontend:/scan aquasec/trivy:0.69.3 \
+        -v "$PWD/frontend":/scan aquasec/trivy:0.69.3 \
         image --exit-code 1 --severity HIGH,CRITICAL \
-        --format json -o /scan/scan-results.json $DOCKER_USERNAME/thumblify-frontend-test:2408657033
+        --format json -o /scan/scan-results.json "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
     - echo "Scanning backend image..."
     - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-        -v $PWD/backend:/scan aquasec/trivy:0.69.3 \
+        -v "$PWD/backend":/scan aquasec/trivy:0.69.3 \
         image --exit-code 1 --severity HIGH,CRITICAL \
-        --format json -o /scan/scan-results.json $DOCKER_USERNAME/thumblify-backend-test:2408657033
+        --format json -o /scan/scan-results.json "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
   artifacts:
     when: always
     paths:
       - frontend/scan-results.json
       - backend/scan-results.json
-    expire_in: 3 days    
+    expire_in: 3 days 
 .docker-push:
   stage: docker-push
   image: docker:24.0.5
