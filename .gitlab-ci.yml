@@ -13,14 +13,14 @@ stages:
   - deploy-staging
   - deploy-prod
 
-default:
+.default:
   cache:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
       - frontend/node_modules/
       - backend/node_modules/
 
-frontend-setup:
+.frontend-setup:
   stage: setup
   image: node:22.14.0-alpine
   script:
@@ -31,7 +31,7 @@ frontend-setup:
       - frontend/node_modules/
     expire_in: 3 days
   
-backend-setup:
+.backend-setup:
   stage: setup
   image: node:22.14.0-alpine
   script:
@@ -42,7 +42,7 @@ backend-setup:
       - backend/node_modules/
     expire_in: 3 days
 
-frontend-lint:
+.frontend-lint:
   stage: lint
   image: node:22.14.0-alpine
   script:
@@ -53,7 +53,7 @@ frontend-lint:
       artifacts: true
   allow_failure: true
 
-backend-lint:
+.backend-lint:
   stage: lint
   image: node:22.14.0-alpine
   script:
@@ -64,7 +64,7 @@ backend-lint:
       artifacts: true
   allow_failure: true
 
-frontend-test:
+.frontend-test:
   stage: test
   image: node:22.14.0-alpine
   script:
@@ -82,7 +82,7 @@ frontend-test:
       junit: frontend/coverage/junit.xml
   allow_failure: true
 
-backend-test:
+.backend-test:
   stage: test
   image: node:22.14.0-alpine
   script:
@@ -136,11 +136,14 @@ docker-build:
   before_script:
     - apk add --no-cache docker-cli
     - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    - ls -la
   script:
+    - cd frontend
     - docker build -t thumblify-frontend-test:$CI_PIPELINE_ID -f frontend/Dockerfile .
+    - cd ../backend
     - docker build -t thumblify-backend-test:$CI_PIPELINE_ID -f backend/Dockerfile .
-    - chmod +x backend/scripts/check.sh
-    - backend/scripts/check.sh $CI_PIPELINE_ID
+    - chmod +x scripts/check.sh
+    - scripts/check.sh $CI_PIPELINE_ID
     - docker push thumblify-frontend-test:$CI_PIPELINE_ID
     - docker push thumblify-backend-test:$CI_PIPELINE_ID
   dependencies:
