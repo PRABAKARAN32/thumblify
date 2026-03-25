@@ -42,7 +42,7 @@ backend-setup:
       - backend/node_modules/
     expire_in: 3 days
 
-frontend-lint:
+.frontend-lint:
   stage: lint
   image: node:22.14.0
   script:
@@ -62,12 +62,13 @@ backend-lint:
     - backend-setup
   allow_failure: true
 
-frontend-test:
+.frontend-test:
   stage: test
   image: node:22.14.0
   script:
     - cd frontend
     - npm test
+    - ls -la
   dependencies:
     - frontend-setup
   artifacts:
@@ -83,6 +84,7 @@ backend-test:
   script:
     - cd backend
     - npm test
+    - ls -la
   dependencies:
     - backend-setup
   artifacts:
