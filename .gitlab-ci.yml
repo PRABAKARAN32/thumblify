@@ -48,8 +48,9 @@ frontend-lint:
   script:
     - cd frontend
     - npm run lint
-  dependencies:
-    - frontend-setup
+  needs:
+    - job: frontend-setup
+      artifacts: true
   allow_failure: true
 
 backend-lint:
@@ -58,8 +59,9 @@ backend-lint:
   script:
     - cd backend
     - npm run lint
-  dependencies:
-    - backend-setup
+  needs:
+    - job: backend-setup
+      artifacts: true
   allow_failure: true
 
 frontend-test:
@@ -135,12 +137,12 @@ docker-build:
     - apk add --no-cache docker-cli
     - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
   script:
-    - docker build -t thumblify-frontend-TEST:$CI_PIPELINE_ID -f frontend/Dockerfile .
-    - docker build -t thumblify-backend-TEST:$CI_PIPELINE_ID -f backend/Dockerfile .
+    - docker build -t thumblify-frontend-test:$CI_PIPELINE_ID -f frontend/Dockerfile .
+    - docker build -t thumblify-backend-test:$CI_PIPELINE_ID -f backend/Dockerfile .
     - chmod +x backend/scripts/check.sh
     - backend/scripts/check.sh $CI_PIPELINE_ID
-    - docker push thumblify-frontend-TEST:$CI_PIPELINE_ID
-    - docker push thumblify-backend-TEST:$CI_PIPELINE_ID
+    - docker push thumblify-frontend-test:$CI_PIPELINE_ID
+    - docker push thumblify-backend-test:$CI_PIPELINE_ID
   dependencies:
     - frontend-build
     - backend-build
@@ -160,17 +162,17 @@ docker-scan:
   script:
     # Scan frontend image
     - echo "Scanning frontend image..."
-    - trivy image --exit-code 1 --severity CRITICAL,HIGH --format json -o frontend/scan-results.json $DOCKER_USERNAME/thumblify-frontend-TEST:$CI_PIPELINE_ID
+    - trivy image --exit-code 1 --severity CRITICAL,HIGH --format json -o frontend/scan-results.json $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
 
     # Scan backend image
     - echo "Scanning backend image..."
-    - trivy image --exit-code 1 --severity CRITICAL,HIGH --format json -o backend/scan-results.json $DOCKER_USERNAME/thumblify-backend-TEST:$CI_PIPELINE_ID
+    - trivy image --exit-code 1 --severity CRITICAL,HIGH --format json -o backend/scan-results.json $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
 
     # Optional: Print a summary in the job log
     - echo "Frontend scan summary:"
-    - trivy image --severity CRITICAL,HIGH --format table $DOCKER_USERNAME/thumblify-frontend-TEST:$CI_PIPELINE_ID
+    - trivy image --severity CRITICAL,HIGH --format table $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
     - echo "Backend scan summary:"
-    - trivy image --severity CRITICAL,HIGH --format table $DOCKER_USERNAME/thumblify-backend-TEST:$CI_PIPELINE_ID
+    - trivy image --severity CRITICAL,HIGH --format table $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
 
   artifacts:
     when: always
@@ -187,10 +189,10 @@ docker-push:
   before_script:
     - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
   script:
-    - docker pull $DOCKER_USERNAME/thumblify-frontend-TEST:$CI_PIPELINE_ID
-    - docker pull $DOCKER_USERNAME/thumblify-backend-TEST:$CI_PIPELINE_ID
-    - docker tag $DOCKER_USERNAME/thumblify-frontend-TEST:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
-    - docker tag $DOCKER_USERNAME/thumblify-backend-TEST:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
+    - docker pull $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
+    - docker pull $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
+    - docker tag $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
+    - docker tag $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
     - docker push $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
     - docker push $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
   dependencies:
@@ -206,7 +208,7 @@ docker-hub-image-delete:
   before_script:
     - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
   script:
-    - docker rmi $DOCKER_USERNAME/thumblify-frontend-TEST:$CI_PIPELINE_ID || true
-    - docker rmi $DOCKER_USERNAME/thumblify-backend-TEST:$CI_PIPELINE_ID || true
-  needs:
+    - docker rmi $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID || true
+    - docker rmi $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID || true
+  need:
     - docker-push
