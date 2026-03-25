@@ -208,5 +208,5 @@ docker-hub-image-delete:
   script:
     - docker rmi $DOCKER_USERNAME/thumblify-frontend-TEST:$CI_PIPELINE_ID || true
     - docker rmi $DOCKER_USERNAME/thumblify-backend-TEST:$CI_PIPELINE_ID || true
-  need:
+  needs:
     - docker-push
