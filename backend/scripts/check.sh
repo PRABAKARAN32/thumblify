@@ -20,6 +20,11 @@ if [ -z "$CI_PIPELINE_ID" ] || [ -z "$MONGODB_URI" ] || [ -z "$SESSION_SECRET" ]
     exit 1
 fi
 
+# Install curl
+apk update
+apk add curl
+
+
 # Remove old container if exists
 docker rm -f $CONTAINER_NAME >/dev/null 2>&1 || true
 
