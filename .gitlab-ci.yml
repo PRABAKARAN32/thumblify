@@ -105,6 +105,7 @@ frontend-build:
   image: node:22.14.0-alpine
   script:
     - cd frontend
+    - npm ci      #TODO: Make sure to remove after the testing
     - npm run build
   # dependencies:
   #   - frontend-setup
@@ -119,6 +120,7 @@ backend-build:
   image: node:22.14.0-alpine
   script:
     - cd backend
+    - npm ci      #TODO: Make sure to remove after the testing
     - npm run build
   # dependencies:
   #   - backend-setup
