@@ -25,29 +25,29 @@ docker rm -f $CONTAINER_NAME >/dev/null 2>&1 || true
 # List docker Images
 docker images -a
 
-# # Run backend container with provided environment variables
-# docker run -d \
-#   --name $CONTAINER_NAME \
-#   -p $PORT:$PORT \
-#   -e PORT=$PORT \
-#   -e MONGODB_URI="$MONGODB_URI" \
-#   -e SESSION_SECRET="$SESSION_SECRET" \
-#   -e GEMINI_API_KEY="$GEMINI_API_KEY" \
-#   thumblify-backend:$CI_PIPELINE_ID
+# Run backend container with provided environment variables
+docker run -d \
+  --name $CONTAINER_NAME \
+  -p $PORT:$PORT \
+  -e PORT=$PORT \
+  -e MONGODB_URI="$MONGODB_URI" \
+  -e SESSION_SECRET="$SESSION_SECRET" \
+  -e GEMINI_API_KEY="$GEMINI_API_KEY" \
+  thumblify-backend-test:$CI_PIPELINE_ID
 
-# echo "Waiting for backend container to be ready on port $PORT..."
+echo "Waiting for backend container to be ready on port $PORT..."
 
-# # Retry loop for health check
-# for i in $(seq 1 $MAX_RETRIES); do
-#     if docker exec $CONTAINER_NAME curl -f http://localhost:$PORT/health >/dev/null 2>&1; then
-#         echo "✅ Backend is healthy!"
-#         exit 0
-#     else
-#         echo "Attempt $i/$MAX_RETRIES: backend not ready yet..."
-#         sleep $SLEEP_SECONDS
-#     fi
-# done
+# Retry loop for health check
+for i in $(seq 1 $MAX_RETRIES); do
+    if docker exec $CONTAINER_NAME curl -f http://localhost:$PORT/health >/dev/null 2>&1; then
+        echo "✅ Backend is healthy!"
+        exit 0
+    else
+        echo "Attempt $i/$MAX_RETRIES: backend not ready yet..."
+        sleep $SLEEP_SECONDS
+    fi
+done
 
-# echo "❌ Backend failed to start or health check failed after $MAX_RETRIES attempts."
-# docker logs $CONTAINER_NAME
-# exit 1
+echo "❌ Backend failed to start or health check failed after $MAX_RETRIES attempts."
+docker logs $CONTAINER_NAME
+exit 1
