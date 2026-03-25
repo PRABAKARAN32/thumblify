@@ -63,6 +63,10 @@ app.get('/', (req: Request, res: Response) => {
     res.send('Server is Live!');
 });
 
+app.get('/health', (req: Request, res: Response) => {
+    res.send(true);
+});
+
 app.use('/api/auth', AuthRoutes);
 app.use('/api/thumbnail', ThumbnailRoutes);
 app.use('/api/user', UserRouts);

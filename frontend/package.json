@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:junit": "vitest run --reporter=dot --reporter=junit --output-file=coverage/junit.xml"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.13",

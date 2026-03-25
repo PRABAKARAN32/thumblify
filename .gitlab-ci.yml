@@ -22,7 +22,7 @@ default:
 
 frontend-setup:
   stage: setup
-  image: node:22.14.0
+  image: node:22.14.0-alpine
   script:
     - cd frontend
     - npm ci
@@ -33,7 +33,7 @@ frontend-setup:
   
 backend-setup:
   stage: setup
-  image: node:22.14.0
+  image: node:22.14.0-alpine
   script:
     - cd backend
     - npm ci
@@ -42,9 +42,9 @@ backend-setup:
       - backend/node_modules/
     expire_in: 3 days
 
-.frontend-lint:
+frontend-lint:
   stage: lint
-  image: node:22.14.0
+  image: node:22.14.0-alpine
   script:
     - cd frontend
     - npm run lint
@@ -52,9 +52,9 @@ backend-setup:
     - frontend-setup
   allow_failure: true
 
-.backend-lint:
+backend-lint:
   stage: lint
-  image: node:22.14.0
+  image: node:22.14.0-alpine
   script:
     - cd backend
     - npm run lint
@@ -64,11 +64,11 @@ backend-setup:
 
 frontend-test:
   stage: test
-  image: node:22.14.0
+  image: node:22.14.0-alpine
   script:
     - cd frontend
     - npm run test:coverage
-    - ls -la
+    - npm run test:junit
   dependencies:
     - frontend-setup
   artifacts:
@@ -77,16 +77,16 @@ frontend-test:
       - frontend/coverage/
     expire_in: 3 days
     reports:
-      junit: frontend/coverage/index.html
+      junit: frontend/coverage/junit.xml
   allow_failure: true
 
 backend-test:
   stage: test
-  image: node:22.14.0
+  image: node:22.14.0-alpine
   script:
     - cd backend
     - npm run test:coverage
-    - ls -la
+    - npm run test:junit
   dependencies:
     - backend-setup
   artifacts:
@@ -95,12 +95,12 @@ backend-test:
       - backend/coverage/
     expire_in: 3 days
     reports:
-      junit: backend/coverage/index.html
+      junit: backend/coverage/junit.xml
   allow_failure: true
 
 frontend-build:
   stage: build
-  image: node:22.14.0
+  image: node:22.14.0-alpine
   script:
     - cd frontend
     - npm run build
@@ -114,7 +114,7 @@ frontend-build:
   
 backend-build:
   stage: build
-  image: node:22.14.0
+  image: node:22.14.0-alpine
   script:
     - cd backend
     - npm run build
@@ -125,3 +125,88 @@ backend-build:
     paths:
       - backend/dist/
     expire_in: 3 days
+
+docker-build:
+  stage: docker-build
+  image: docker:24.0.5
+  services:
+    - docker:dind
+  before_script:
+    - apk add --no-cache docker-cli
+    - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
+  script:
+    - docker build -t thumblify-frontend-TEST:$CI_PIPELINE_ID -f frontend/Dockerfile .
+    - docker build -t thumblify-backend-TEST:$CI_PIPELINE_ID -f backend/Dockerfile .
+    - chmod +x backend/scripts/check.sh
+    - backend/scripts/check.sh $CI_PIPELINE_ID
+    - docker push thumblify-frontend-TEST:$CI_PIPELINE_ID
+    - docker push thumblify-backend-TEST:$CI_PIPELINE_ID
+  dependencies:
+    - frontend-build
+    - backend-build
+  
+  
+docker-scan:
+  stage: security-scan
+  image: aquasec/trivy:latest   # Lightweight, fast, industry standard
+  services:
+    - docker:dind
+  variables:
+    DOCKER_TLS_CERTDIR: ""     # Needed for Docker-in-Docker compatibility
+  dependencies:
+    - docker-build
+  before_script:
+    - apk add --no-cache docker-cli
+  script:
+    # Scan frontend image
+    - echo "Scanning frontend image..."
+    - trivy image --exit-code 1 --severity CRITICAL,HIGH --format json -o frontend/scan-results.json $DOCKER_USERNAME/thumblify-frontend-TEST:$CI_PIPELINE_ID
+
+    # Scan backend image
+    - echo "Scanning backend image..."
+    - trivy image --exit-code 1 --severity CRITICAL,HIGH --format json -o backend/scan-results.json $DOCKER_USERNAME/thumblify-backend-TEST:$CI_PIPELINE_ID
+
+    # Optional: Print a summary in the job log
+    - echo "Frontend scan summary:"
+    - trivy image --severity CRITICAL,HIGH --format table $DOCKER_USERNAME/thumblify-frontend-TEST:$CI_PIPELINE_ID
+    - echo "Backend scan summary:"
+    - trivy image --severity CRITICAL,HIGH --format table $DOCKER_USERNAME/thumblify-backend-TEST:$CI_PIPELINE_ID
+
+  artifacts:
+    when: always
+    paths:
+      - frontend/scan-results.json
+      - backend/scan-results.json
+    expire_in: 3 days
+
+docker-push:
+  stage: docker-push
+  image: docker:24.0.5
+  services:
+    - docker:dind
+  before_script:
+    - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
+  script:
+    - docker pull $DOCKER_USERNAME/thumblify-frontend-TEST:$CI_PIPELINE_ID
+    - docker pull $DOCKER_USERNAME/thumblify-backend-TEST:$CI_PIPELINE_ID
+    - docker tag $DOCKER_USERNAME/thumblify-frontend-TEST:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
+    - docker tag $DOCKER_USERNAME/thumblify-backend-TEST:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
+    - docker push $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
+    - docker push $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
+  dependencies:
+    - docker-build
+  
+#To prevent storage overflow, we delete the image after pushing to docker hub and scanning it for vulnerabilities.
+#We can always pull it back if we need to.
+docker-hub-image-delete:
+  stage: docker-push
+  image: docker:24.0.5
+  services:
+    - docker:dind
+  before_script:
+    - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
+  script:
+    - docker rmi $DOCKER_USERNAME/thumblify-frontend-TEST:$CI_PIPELINE_ID || true
+    - docker rmi $DOCKER_USERNAME/thumblify-backend-TEST:$CI_PIPELINE_ID || true
+  need:
+    - docker-push
