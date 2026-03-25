@@ -1,11 +1,12 @@
 FROM node:22.14.0-alpine
 
-# This fixes the OS-level vulnerabilities Trivy is finding
-RUN apk update && apk upgrade --no-cache
-
 WORKDIR /app
 
 COPY package*.json ./
+
+# This fixes the OS-level vulnerabilities Trivy is finding
+RUN apk update && apk upgrade --no-cache
+
 RUN npm install
 
 COPY . .
