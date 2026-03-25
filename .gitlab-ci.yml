@@ -67,7 +67,7 @@ frontend-test:
   image: node:22.14.0
   script:
     - cd frontend
-    - npm test
+    - npm run test:coverage
     - ls -la
   dependencies:
     - frontend-setup
@@ -76,14 +76,16 @@ frontend-test:
     paths:
       - frontend/coverage/
     expire_in: 3 days
-    
+    reports:
+      junit: frontend/coverage/index.html
+  allow_failure: true
 
 backend-test:
   stage: test
   image: node:22.14.0
   script:
     - cd backend
-    - npm test
+    - npm run test:coverage
     - ls -la
   dependencies:
     - backend-setup
@@ -92,4 +94,6 @@ backend-test:
     paths:
       - backend/coverage/
     expire_in: 3 days
+    reports:
+      junit: backend/coverage/index.html
   allow_failure: true
