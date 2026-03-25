@@ -97,3 +97,31 @@ backend-test:
     reports:
       junit: backend/coverage/index.html
   allow_failure: true
+
+frontend-build:
+  stage: build
+  image: node:22.14.0
+  script:
+    - cd frontend
+    - npm run build
+  dependencies:
+    - frontend-setup
+    - frontend-test
+  artifacts:
+    paths:
+      - frontend/dist/
+    expire_in: 3 days
+  
+backend-build:
+  stage: build
+  image: node:22.14.0
+  script:
+    - cd backend
+    - npm run build
+  dependencies:
+    - backend-setup
+    - backend-test
+  artifacts:
+    paths:
+      - backend/dist/
+    expire_in: 3 days

@@ -1,7 +1,7 @@
 import { MenuIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 
@@ -11,6 +11,13 @@ export default function Navbar() {
     const {isLoggedIn, user, logout} = useAuth();
     const [isOpen, setIsOpen] = useState(false);
     const navigate = useNavigate();
+    const { pathname } = useLocation();
+
+    const handleHomeClick = () => {
+        if (pathname === "/") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    };
 
     return (
         <>
@@ -25,14 +32,14 @@ export default function Navbar() {
                 </Link>
 
                 <div className="hidden md:flex items-center gap-8 transition duration-500">
-                    <Link to="/" className="hover:text-pink-300 transition">Home</Link>
+                    <Link to="/" onClick={handleHomeClick} className="hover:text-pink-300 transition">Home</Link>
                     <Link to="/generate" className="hover:text-pink-300 transition">Generate</Link>
                     {
                         isLoggedIn ? <Link to="/my-generation" className="hover:text-pink-300 transition">My Generations</Link>:
-                        <Link to="/#" className="hover:text-pink-300 transition">About</Link>
+                        <Link to="/#about" className="hover:text-pink-300 transition">About</Link>
                     }
                     
-                    <Link to="#" className="hover:text-pink-300 transition">Contact Us</Link>
+                    <Link to="/#contact" className="hover:text-pink-300 transition">Contact Us</Link>
                     
                 </div>
 
@@ -66,13 +73,13 @@ export default function Navbar() {
             </motion.nav>
 
             <div className={`fixed inset-0 z-100 bg-black/40 backdrop-blur flex flex-col items-center justify-center text-lg gap-8 md:hidden transition-transform duration-400 ${isOpen ? "translate-x-0" : "-translate-x-full"}`}>
-                <Link onClick={() => setIsOpen(false)} to="/">Home</Link>
+                <Link onClick={() => { handleHomeClick(); setIsOpen(false); }} to="/">Home</Link>
                 <Link onClick={() => setIsOpen(false)} to="/generate">Generate</Link>
                 {
                     isLoggedIn ? <Link onClick={() => setIsOpen(false)} to="/my-generation">My Generations</Link>:
-                    <Link onClick={() => setIsOpen(false)} to="/#">About</Link>
+                    <Link onClick={() => setIsOpen(false)} to="/#about">About</Link>
                 }
-                <Link onClick={() => setIsOpen(false)} to="#">Contact Us</Link>
+                <Link onClick={() => setIsOpen(false)} to="/#contact">Contact Us</Link>
                 {
                     isLoggedIn ?
                     <button onClick={() => {setIsOpen(false); logout();}}>Logout</button> :
