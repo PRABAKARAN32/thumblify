@@ -1,11 +1,12 @@
 # Build stage
-FROM node:22.14.0 AS build
+FROM node:22.14.0-alpine AS build
+
+WORKDIR /app
+COPY . .
 
 # This fixes the OS-level vulnerabilities Trivy is finding
 RUN apk update && apk upgrade --no-cache
 
-WORKDIR /app
-COPY . .
 RUN npm install
 RUN npm run build
 
