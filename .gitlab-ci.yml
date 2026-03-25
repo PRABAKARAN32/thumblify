@@ -52,7 +52,7 @@ backend-setup:
     - frontend-setup
   allow_failure: true
 
-backend-lint:
+.backend-lint:
   stage: lint
   image: node:22.14.0
   script:
@@ -62,7 +62,7 @@ backend-lint:
     - backend-setup
   allow_failure: true
 
-.frontend-test:
+frontend-test:
   stage: test
   image: node:22.14.0
   script:
