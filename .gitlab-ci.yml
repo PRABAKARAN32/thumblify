@@ -106,9 +106,9 @@ frontend-build:
   script:
     - cd frontend
     - npm run build
-  dependencies:
-    - frontend-setup
-    - frontend-test
+  # dependencies:
+  #   - frontend-setup
+  #   - frontend-test
   artifacts:
     paths:
       - frontend/dist/
@@ -120,9 +120,9 @@ backend-build:
   script:
     - cd backend
     - npm run build
-  dependencies:
-    - backend-setup
-    - backend-test
+  # dependencies:
+  #   - backend-setup
+  #   - backend-test
   artifacts:
     paths:
       - backend/dist/
