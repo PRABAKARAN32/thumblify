@@ -155,7 +155,7 @@ docker-build:
   
 docker-scan:
   stage: security-scan
-  image: aquasec/trivy:latest   # Lightweight, fast, industry standard
+  image: aquasec/trivy:0.69.3   # Lightweight, fast, industry standard
   services:
     - docker:dind
   variables:
