@@ -155,35 +155,17 @@ stages:
   
 docker-scan:
   stage: security-scan
-  image: docker:stable
-  services:
-    - docker:dind
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-  cache:
-    key: trivy-cache
-    paths:
-      - /root/.cache/trivy
+  image: aquasec/trivy:0.69.3
   script:
     - mkdir -p frontend backend
 
-    # Pull images first
-    - echo "Pulling frontend image..."
-    - docker pull "$DOCKER_USERNAME/thumblify-frontend-test:2408657033"
-    - echo "Pulling backend image..."
-    - docker pull "$DOCKER_USERNAME/thumblify-backend-test:2408657033"
+    # Scan frontend directly from Docker Hub
+    - trivy image --exit-code 1 --severity HIGH,CRITICAL \
+        --format json -o frontend/scan-results.json prabakaran32/thumblify-frontend-test:2408657033
 
-    # Scan frontend image
-    - echo "Scanning frontend image..."
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/frontend":/scan \
-        aquasec/trivy:0.69.3 image --exit-code 1 --severity HIGH,CRITICAL \
-        --format json -o /scan/scan-results.json "$DOCKER_USERNAME/thumblify-frontend-test:2408657033"
-
-    # Scan backend image
-    - echo "Scanning backend image..."
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/backend":/scan \
-        aquasec/trivy:0.69.3 image --exit-code 1 --severity HIGH,CRITICAL \
-        --format json -o /scan/scan-results.json "$DOCKER_USERNAME/thumblify-backend-test:2408657033"
+    # Scan backend directly from Docker Hub
+    - trivy image --exit-code 1 --severity HIGH,CRITICAL \
+        --format json -o backend/scan-results.json prabakaran32/thumblify-backend-test:2408657033
 
   artifacts:
     when: always
