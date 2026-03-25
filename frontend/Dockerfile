@@ -1,5 +1,5 @@
 # Build stage
-FROM node:22.14.0-alpine AS build
+FROM node:22.14.0 AS build
 
 WORKDIR /app
 COPY . .
@@ -13,7 +13,7 @@ COPY --from=build /app/dist /usr/share/nginx/html
 
 # Copy template + script
 COPY public/config.template.js /usr/share/nginx/html/
-COPY entrypoint.sh /
+COPY scripts/entrypoint.sh /entrypoint.sh
 
 RUN chmod +x /entrypoint.sh
 
