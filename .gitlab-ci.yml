@@ -14,7 +14,6 @@ stages:
   - deploy-prod
 
 default:
-  image: node:22.14.0
   cache:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
@@ -23,50 +22,72 @@ default:
 
 frontend-setup:
   stage: setup
+  image: node:22.14.0
   script:
     - cd frontend
-    - npm install
-
+    - npm ci
+  artifacts:
+    paths:
+      - frontend/node_modules/
+    expire_in: 3 days
+  
 backend-setup:
   stage: setup
+  image: node:22.14.0
   script:
     - cd backend
-    - npm install
+    - npm ci
+  artifacts:
+    paths:
+      - backend/node_modules/
+    expire_in: 3 days
 
 frontend-lint:
   stage: lint
+  image: node:22.14.0
   script:
     - cd frontend
     - npm run lint
+  dependencies:
+    - frontend-setup
   allow_failure: true
 
 backend-lint:
   stage: lint
+  image: node:22.14.0
   script:
     - cd backend
     - npm run lint
+  dependencies:
+    - backend-setup
   allow_failure: true
 
 frontend-test:
   stage: test
+  image: node:22.14.0
   script:
     - cd frontend
     - npm test
+  dependencies:
+    - frontend-setup
   artifacts:
     when: always
     paths:
-      - frontend/test-results/
+      - frontend/coverage/
     expire_in: 3 days
-  allow_failure: true
+    
 
 backend-test:
   stage: test
+  image: node:22.14.0
   script:
     - cd backend
     - npm test
+  dependencies:
+    - backend-setup
   artifacts:
     when: always
     paths:
-      - backend/test-results/
+      - backend/coverage/
     expire_in: 3 days
   allow_failure: true
