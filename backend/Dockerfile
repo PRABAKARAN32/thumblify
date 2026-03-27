@@ -1,22 +1,37 @@
-FROM node:22.14.0-alpine
+# ─── Stage 1: Build ───────────────────────────────────────
+FROM node:22.14.0-alpine AS builder
 
 WORKDIR /app
 
-# Upgrade OS packages (fixes Alpine-level CVEs)
 RUN apk update && apk upgrade --no-cache && \
     apk add --no-cache curl && \
     npm install -g npm@latest
 
 COPY package*.json ./
 
-# Use npm ci for reproducible installs, omit dev deps in production
-RUN npm ci --omit=dev
+# Install everything (tsc, eslint, nodemon, etc. all needed here)
+RUN npm ci
 
 COPY . .
 
+# tsc is available now, compile TS → dist/
 RUN npm run build
 
-# Run as non-root user (built into node image)
+# ─── Stage 2: Production ──────────────────────────────────
+FROM node:22.14.0-alpine
+
+WORKDIR /app
+
+RUN apk update && apk upgrade --no-cache
+
+COPY package*.json ./
+
+# Only runtime deps, no dev tools
+RUN npm ci --omit=dev
+
+# Copy only the compiled output from builder
+COPY --from=builder /app/dist ./dist
+
 USER node
 
 EXPOSE 3000
