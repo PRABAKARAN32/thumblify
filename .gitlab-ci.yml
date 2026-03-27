@@ -83,13 +83,20 @@ frontend-test:
 
 backend-test:
   stage: test
-  image: node:22.14.0@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+  image: node:22.14.0
+  services:
+    - name: mongo:7
+      alias: mongo
+  variables:
+    MONGO_URI: mongodb://mongo:27017/testdb
+    NODE_ENV: test
   script:
     - cd backend
+    - npm ci
     - npm run test:ci
   needs:
     - job: backend-setup
-      artifacts: true
+      artifacts: false
   artifacts:
     when: always
     paths:
@@ -104,6 +111,7 @@ frontend-build:
   script:
     - cd frontend  
     - npm run build
+    - ls -la
   needs:
     - job: frontend-setup
       artifacts: true
@@ -141,7 +149,9 @@ frontend-docker-build:
     - apk add --no-cache docker-cli
     - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
   script:
+    - ls -la
     - cd frontend
+    - ls -la
     - docker build -t $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID .
     - docker push $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
   needs:
