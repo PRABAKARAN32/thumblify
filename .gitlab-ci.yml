@@ -182,40 +182,72 @@ backend-docker-build:
 docker-scan:
   stage: security-scan
   image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
+
   services:
     - docker:dind
+
   variables:
     DOCKER_TLS_CERTDIR: ""
-  variables:
-    DOCKER_TLS_CERTDIR: ""
+    TRIVY_CACHE_DIR: .trivycache   # ✅ Fix cache location
+
   cache:
     key: trivy-cache
     paths:
-      - /root/.cache/trivy
+      - .trivycache/              # ✅ Must be inside project
+
   script:
+    # ---------- FRONTEND ----------
     - mkdir -p frontend
     - echo "Pulling frontend image..."
     - docker pull "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
 
     - echo "Scanning frontend image..."
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/frontend":/scan aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/frontend-scan.json "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
+    - docker run --rm \
+        -v /var/run/docker.sock:/var/run/docker.sock \
+        -v "$PWD/frontend":/scan \
+        -v "$PWD/.trivycache":/.cache \
+        aquasec/trivy:0.69.3 image \
+        --exit-code 1 \
+        --severity CRITICAL \
+        --ignore-unfixed \
+        --format json \
+        -o /scan/frontend-scan.json \
+        "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
 
+    # ---------- BACKEND ----------
     - mkdir -p backend
     - echo "Pulling backend image..."
     - docker pull "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
 
     - echo "Scanning backend image..."
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/backend":/scan aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/backend-scan.json "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
+    - docker run --rm \
+        -v /var/run/docker.sock:/var/run/docker.sock \
+        -v "$PWD/backend":/scan \
+        -v "$PWD/.trivycache":/.cache \
+        aquasec/trivy:0.69.3 image \
+        --exit-code 1 \
+        --severity CRITICAL \
+        --ignore-unfixed \
+        --format json \
+        -o /scan/backend-scan.json \
+        "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
+
+    # ---------- DEBUG (optional but useful) ----------
+    - ls -la frontend
+    - ls -la backend
 
   artifacts:
     when: always
     paths:
-      - frontend/scan-results.json
-      - backend/scan-results.json
+      - frontend/frontend-scan.json   # ✅ FIXED
+      - backend/backend-scan.json     # ✅ FIXED
     expire_in: 3 days
+
   needs:
     - job: frontend-docker-build
+      artifacts: true
     - job: backend-docker-build
+      artifacts: true
 
 docker-push-by-rename:
   stage: docker-push
