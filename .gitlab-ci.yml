@@ -188,12 +188,12 @@ docker-scan:
 
   variables:
     DOCKER_TLS_CERTDIR: ""
-    TRIVY_CACHE_DIR: .trivycache   # ✅ Fix cache location
+    TRIVY_CACHE_DIR: .trivycache   
 
   cache:
     key: trivy-cache
     paths:
-      - .trivycache/              # ✅ Must be inside project
+      - .trivycache/             
 
   script:
     # ---------- FRONTEND ----------
@@ -202,36 +202,14 @@ docker-scan:
     - docker pull "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
 
     - echo "Scanning frontend image..."
-    - docker run --rm \
-        -v /var/run/docker.sock:/var/run/docker.sock \
-        -v "$PWD/frontend":/scan \
-        -v "$PWD/.trivycache":/.cache \
-        aquasec/trivy:0.69.3 image \
-        --exit-code 1 \
-        --severity CRITICAL \
-        --ignore-unfixed \
-        --format json \
-        -o /scan/frontend-scan.json \
-        "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
-
+    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/frontend":/scan -v "$PWD/.trivycache":/.cache aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/frontend-scan.json "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
     # ---------- BACKEND ----------
     - mkdir -p backend
     - echo "Pulling backend image..."
     - docker pull "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
 
     - echo "Scanning backend image..."
-    - docker run --rm \
-        -v /var/run/docker.sock:/var/run/docker.sock \
-        -v "$PWD/backend":/scan \
-        -v "$PWD/.trivycache":/.cache \
-        aquasec/trivy:0.69.3 image \
-        --exit-code 1 \
-        --severity CRITICAL \
-        --ignore-unfixed \
-        --format json \
-        -o /scan/backend-scan.json \
-        "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
-
+    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/backend":/scan -v "$PWD/.trivycache":/.cache aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/backend-scan.json "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
     # ---------- DEBUG (optional but useful) ----------
     - ls -la frontend
     - ls -la backend
