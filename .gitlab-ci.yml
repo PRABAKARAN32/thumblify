@@ -154,7 +154,7 @@ docker-build:
     - frontend-build
     - backend-build
   
-  docker-scan:
+docker-scan:
   stage: security-scan
   image: docker:stable
   services:
@@ -186,8 +186,10 @@ docker-build:
       - frontend/scan-results.json
       - backend/scan-results.json
     expire_in: 3 days
+  dependencies:
+    - docker-build
 
-docker-push:
+docker-push-by-rename:
   stage: docker-push
   image: docker:24.0.5
   services:
@@ -204,7 +206,7 @@ docker-push:
     - docker push $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
     - docker push $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
   dependencies:
-    - docker-build
+    - docker-scan
   
 #To prevent storage overflow, we delete the image after pushing to docker hub and scanning it for vulnerabilities.
 #We can always pull it back if we need to.
