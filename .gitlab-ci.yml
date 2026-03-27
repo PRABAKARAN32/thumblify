@@ -100,7 +100,7 @@ stages:
       junit: backend/coverage/junit.xml
   allow_failure: true
 
-frontend-build:
+.frontend-build:
   stage: build
   image: node:22.14.0-alpine
   script:
@@ -115,7 +115,7 @@ frontend-build:
       - frontend/dist/
     expire_in: 3 days
   
-backend-build:
+.backend-build:
   stage: build
   image: node:22.14.0-alpine
   script:
@@ -130,7 +130,7 @@ backend-build:
       - backend/dist/
     expire_in: 3 days
 
-docker-build:
+.docker-build:
   stage: docker-build
   image: docker:24.0.5
   services:
@@ -154,7 +154,7 @@ docker-build:
     - frontend-build
     - backend-build
   
-docker-scan:
+.docker-scan:
   stage: security-scan
   image: docker:stable
   services:
@@ -189,7 +189,7 @@ docker-scan:
   dependencies:
     - docker-build
 
-docker-push-by-rename:
+.docker-push-by-rename:
   stage: docker-push
   image: docker:24.0.5
   services:
@@ -210,15 +210,17 @@ docker-push-by-rename:
   
 #To prevent storage overflow, we delete the image after pushing to docker hub and scanning it for vulnerabilities.
 #We can always pull it back if we need to.
-.docker-hub-image-delete:
+docker-hub-image-delete:
   stage: docker-push
   image: docker:24.0.5
   services:
     - docker:dind
+  variables:
+    CI_PIPELINE_ID : 2412790681
   before_script:
     - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
   script:
     - docker rmi $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID || true
     - docker rmi $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID || true
-  needs:
-    - docker-push
+  # needs:
+  #   - docker-push
