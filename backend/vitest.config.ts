@@ -21,5 +21,6 @@ export default defineConfig({
         statements: 70,
       },
     },
+  silent: true
   },
 });
