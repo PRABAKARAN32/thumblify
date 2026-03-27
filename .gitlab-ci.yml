@@ -83,7 +83,7 @@ frontend-test:
 
 backend-test:
   stage: test
-  image: node:22.14.0
+  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
   services:
     - name: mongo:7
       alias: mongo
@@ -156,7 +156,7 @@ frontend-docker-build:
     - docker push $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
   needs:
     - job: frontend-build
-      artifacts: false
+      artifacts: true
 
 backend-docker-build:
   stage: docker-build
@@ -177,7 +177,7 @@ backend-docker-build:
     - docker push $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
   needs:
     - job: backend-build
-      artifacts: false
+      artifacts: true
   
 docker-scan:
   stage: security-scan
