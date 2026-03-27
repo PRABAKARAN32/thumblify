@@ -115,7 +115,7 @@ stages:
       - frontend/dist/
     expire_in: 3 days
   
-backend-build:
+.backend-build:
   stage: build
   image: node:22.14.0-alpine
   script:
