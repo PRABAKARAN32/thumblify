@@ -2,17 +2,22 @@ FROM node:22.14.0-alpine
 
 WORKDIR /app
 
+# Upgrade OS packages (fixes Alpine-level CVEs)
+RUN apk update && apk upgrade --no-cache && \
+    apk add --no-cache curl && \
+    npm install -g npm@latest
+
 COPY package*.json ./
 
-# This fixes the OS-level vulnerabilities Trivy is finding
-RUN apk update && apk upgrade --no-cache
-
-RUN npm install
+# Use npm ci for reproducible installs, omit dev deps in production
+RUN npm ci --omit=dev
 
 COPY . .
 
 RUN npm run build
-RUN apk add --no-cache curl
+
+# Run as non-root user (built into node image)
+USER node
 
 EXPOSE 3000
 
