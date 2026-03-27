@@ -4,7 +4,6 @@ FROM node:22.14.0-alpine AS builder
 WORKDIR /app
 
 RUN apk update && apk upgrade --no-cache && \
-    apk add --no-cache curl && \
     npm install -g npm@latest
 
 COPY package*.json ./
@@ -22,7 +21,8 @@ FROM node:22.14.0-alpine
 
 WORKDIR /app
 
-RUN apk update && apk upgrade --no-cache
+RUN apk update && apk upgrade --no-cache && \
+    apk add --no-cache curl && \
 
 COPY package*.json ./
 
