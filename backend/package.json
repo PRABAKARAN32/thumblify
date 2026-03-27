@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint .",
-    "test:junit": "vitest run --reporter=dot --reporter=junit --output-file=coverage/junit.xml"
+    "test:junit": "vitest run --reporter=dot --reporter=junit --output-file=coverage/junit.xml",
+    "test:ci": "vitest run --coverage --reporter=default --reporter=junit --output-file=coverage/junit.xml"
   },
   "keywords": [],
   "author": "",

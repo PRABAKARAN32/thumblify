@@ -69,8 +69,7 @@ frontend-test:
   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
   script:
     - cd frontend
-    - npm run test:coverage
-    - npm run test:junit
+    - npm run test:ci
   needs:
     - job: frontend-setup
       artifacts: true
@@ -84,11 +83,10 @@ frontend-test:
 
 backend-test:
   stage: test
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+  image: node:22.14.0@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
   script:
     - cd backend
-    - npm run test:coverage
-    - npm run test:junit
+    - npm run test:ci
   needs:
     - job: backend-setup
       artifacts: true
@@ -137,6 +135,8 @@ frontend-docker-build:
   image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
   services:
     - docker:dind
+  variables:
+    DOCKER_TLS_CERTDIR: ""
   before_script:
     - apk add --no-cache docker-cli
     - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
@@ -153,6 +153,8 @@ backend-docker-build:
   image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
   services:
     - docker:dind
+  variables:
+    DOCKER_TLS_CERTDIR: ""
   before_script:
     - apk add --no-cache docker-cli
     - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
@@ -174,6 +176,8 @@ docker-scan:
     - docker:dind
   variables:
     DOCKER_TLS_CERTDIR: ""
+  variables:
+    DOCKER_TLS_CERTDIR: ""
   cache:
     key: trivy-cache
     paths:
@@ -184,14 +188,14 @@ docker-scan:
     - docker pull "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
 
     - echo "Scanning frontend image..."
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/frontend":/scan aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/scan-results.json "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
+    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/frontend":/scan aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/frontend-scan.json "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
 
     - mkdir -p backend
     - echo "Pulling backend image..."
     - docker pull "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
 
     - echo "Scanning backend image..."
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/backend":/scan aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/scan-results.json "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
+    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/backend":/scan aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/backend-scan.json "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
 
   artifacts:
     when: always
@@ -208,6 +212,8 @@ docker-push-by-rename:
   image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
   services:
     - docker:dind
+  variables:
+    DOCKER_TLS_CERTDIR: ""
   rules:
   - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
     when: always
