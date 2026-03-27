@@ -100,7 +100,7 @@ stages:
       junit: backend/coverage/junit.xml
   allow_failure: true
 
-.frontend-build:
+frontend-build:
   stage: build
   image: node:22.14.0-alpine
   script:
@@ -115,7 +115,7 @@ stages:
       - frontend/dist/
     expire_in: 3 days
   
-.backend-build:
+backend-build:
   stage: build
   image: node:22.14.0-alpine
   script:
@@ -130,7 +130,7 @@ stages:
       - backend/dist/
     expire_in: 3 days
 
-.frontend-docker-build:
+docker-build:
   stage: docker-build
   image: docker:24.0.5
   services:
@@ -138,34 +138,23 @@ stages:
   before_script:
     - apk add --no-cache docker-cli
     - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
-    - ls -la
   script:
     - cd frontend
     - docker build -t $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID .
-    - docker push $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
-  dependencies:
-    - frontend-build
+    
 
-backend-docker-build:
-  stage: docker-build
-  image: docker:24.0.5
-  services:
-    - docker:dind
-  before_script:
-    - apk add --no-cache docker-cli
-    - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
-    - ls -la
-  script:
     - cd backend
     - docker build -t $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID .
     - chmod +x scripts/check.sh
     - scripts/check.sh $CI_PIPELINE_ID $MONGODB_URI $SESSION_SECRET $GEMINI_API_KEY $DOCKER_USERNAME
+
+    - docker push $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
     - docker push $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
-  # dependencies:
-  #   - backend-build
+  dependencies:
+    - frontend-build
+    - backend-build
   
-  
-.frontend-docker-scan:
+  docker-scan:
   stage: security-scan
   image: docker:stable
   services:
@@ -184,24 +173,6 @@ backend-docker-build:
     - echo "Scanning frontend image..."
     - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/frontend":/scan aquasec/trivy:0.69.3 image --exit-code 1 --severity HIGH,CRITICAL --format json -o /scan/scan-results.json "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
 
-  artifacts:
-    when: always
-    paths:
-      - frontend/scan-results.json
-    expire_in: 3 days
-
-backend-docker-scan:
-  stage: security-scan
-  image: docker:stable
-  services:
-    - docker:dind
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-  cache:
-    key: trivy-cache
-    paths:
-      - /root/.cache/trivy
-  script:
     - mkdir -p backend
     - echo "Pulling backend image..."
     - docker pull "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
@@ -212,23 +183,11 @@ backend-docker-scan:
   artifacts:
     when: always
     paths:
+      - frontend/scan-results.json
       - backend/scan-results.json
     expire_in: 3 days
 
-backend-docker-push:
-  stage: docker-push
-  image: docker:24.0.5
-  services:
-    - docker:dind
-  before_script:
-    - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
-  script:
-    - docker pull $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
-    - docker tag $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
-    - docker push $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
-  dependencies:
-    - backend-docker-build
-.docker-push:
+docker-push:
   stage: docker-push
   image: docker:24.0.5
   services:
@@ -238,8 +197,10 @@ backend-docker-push:
   script:
     - docker pull $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
     - docker pull $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
+
     - docker tag $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
     - docker tag $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
+
     - docker push $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
     - docker push $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
   dependencies:

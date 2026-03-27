@@ -1,22 +1,3 @@
-# ─── Stage 1: Build ───────────────────────────────────────
-FROM node:22.14.0-alpine AS builder
-
-WORKDIR /app
-
-RUN apk update && apk upgrade --no-cache && \
-    npm install -g npm@latest
-
-COPY package*.json ./
-
-# Install everything (tsc, eslint, nodemon, etc. all needed here)
-RUN npm ci
-
-COPY . .
-
-# tsc is available now, compile TS → dist/
-RUN npm run build
-
-# ─── Stage 2: Production ──────────────────────────────────
 FROM node:22.14.0-alpine
 
 WORKDIR /app
@@ -31,7 +12,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 
 # Copy only the compiled output from builder
-COPY --from=builder /app/dist ./dist
+COPY dist ./dist
 
 USER node
 
