@@ -210,9 +210,6 @@ docker-scan:
 
     - echo "Scanning backend image..."
     - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/backend":/scan -v "$PWD/.trivycache":/.cache aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/backend-scan.json "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
-    # ---------- DEBUG (optional but useful) ----------
-    - ls -la frontend
-    - ls -la backend
 
   artifacts:
     when: always
@@ -260,3 +257,6 @@ docker-push-by-rename:
   needs:
     - job: docker-scan
       artifacts: false
+  depends_on:
+    - frontend-docker-build
+    - backend-docker-build
