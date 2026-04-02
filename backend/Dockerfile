@@ -7,21 +7,20 @@ RUN apk update && apk upgrade --no-cache && \
     npm install -g npm@latest
 
 COPY package*.json ./
-
-# Only runtime deps, no dev tools
 RUN npm ci --omit=dev
 
-# Copy only the compiled output from builder
 COPY dist ./dist
 
+# Copy entrypoint FIRST (as root)
+COPY scripts/entrypoint.sh /entrypoint.sh
+
+# Set permissions as root
+RUN chown node:node /entrypoint.sh && \
+    chmod +x /entrypoint.sh
+
+# Now switch user
 USER node
 
 EXPOSE 3000
-
-COPY scripts/entrypoint.sh /entrypoint.sh
-
-# Change the permissions of the entrypoint script to be executable by the node user
-RUN chown node:node /entrypoint.sh && \
-    chmod +x /entrypoint.sh
 
 ENTRYPOINT ["/entrypoint.sh"]
