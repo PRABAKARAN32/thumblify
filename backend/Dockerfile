@@ -23,4 +23,6 @@ USER node
 
 EXPOSE 3000
 
-ENTRYPOINT ["/entrypoint.sh"]
+ENTRYPOINT ["sh", "/entrypoint.sh"]
+
+CMD ["node", "dist/server.js"]

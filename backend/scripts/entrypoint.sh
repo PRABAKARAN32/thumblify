@@ -10,12 +10,12 @@ else
   echo "SESSION_SECRET not found"
 fi
 
-# MONGODB_URL
-if [ -f /etc/secrets/mongodb-url ]; then
-  export MONGODB_URI=$(cat /etc/secrets/mongodb-url | tr -d '\n')
-  echo "Loaded MONGODB_URL"
+# MONGODB_URI
+if [ -f /etc/secrets/mongodb-uri ]; then
+  export MONGODB_URI=$(cat /etc/secrets/mongodb-uri | tr -d '\n')
+  echo "Loaded MONGODB_URI"
 else
-  echo "MONGODB_URL not found"
+  echo "MONGODB_URI not found"
 fi
 
 # GEMINI_API_KEY
@@ -36,5 +36,4 @@ fi
 
 echo "All env variables injected 🚀"
 
-# Start your backend 
-exec node dist/server.js
+exec "$@"
