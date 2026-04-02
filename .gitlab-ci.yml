@@ -257,6 +257,3 @@ docker-push-by-rename:
   needs:
     - job: docker-scan
       artifacts: false
-  depends_on:
-    - frontend-docker-build
-    - backend-docker-build
