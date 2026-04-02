@@ -18,4 +18,10 @@ USER node
 
 EXPOSE 3000
 
-CMD ["node", "dist/server.js"]
+COPY scripts/entrypoint.sh /entrypoint.sh
+
+# Change the permissions of the entrypoint script to be executable by the node user
+RUN chown node:node /entrypoint.sh && \
+    chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]
