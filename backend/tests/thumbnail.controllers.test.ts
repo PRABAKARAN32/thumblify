@@ -180,7 +180,7 @@ describe('generateThumbnail', () => {
         await generateThumbnail(req, res);
 
         // fs.mkdirSync must be called to ensure the images/ folder exists
-        expect(mockFsMkdirSync).toHaveBeenCalledWith('images', { recursive: true });
+        expect(mockFsMkdirSync).toHaveBeenCalledWith('/tmp/images', { recursive: true });
 
         // fs.writeFileSync must be called with a Buffer
         expect(mockFsWriteFileSync).toHaveBeenCalledOnce();
