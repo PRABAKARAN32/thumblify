@@ -134,11 +134,11 @@ export const generateThumbnail = async (req: Request, res: Response) => {
         }
 
         const filename = `final-output-${Date.now()}.png`;
-        const filepath = path.join('images', filename);
+        const filepath = path.join('/tmp/images', filename);
 
         // Create the directory if not exists
 
-        fs.mkdirSync('images', { recursive: true });
+        fs.mkdirSync('/tmp/images', { recursive: true });
 
         // Write the final image to the file
         fs.writeFileSync(filepath, finalBuffer!);
