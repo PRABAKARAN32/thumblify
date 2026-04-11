@@ -34,6 +34,15 @@ else
   echo "CLOUDINARY_URL not found"
 fi
 
+# ALLOWED_ORIGINS
+
+if [ -f /etc/secrets/allowed-origins ]; then
+  export ALLOWED_ORIGINS=$(cat /etc/secrets/allowed-origins | tr -d '\n')
+  echo "Loaded ALLOWED_ORIGINS"
+else
+  echo "ALLOWED_ORIGINS not found"
+fi
+
 echo "All env variables injected 🚀"
 
 exec "$@"
