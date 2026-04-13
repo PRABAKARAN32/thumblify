@@ -65,7 +65,7 @@ app.get('/', (req: Request, res: Response) => {
 });
 
 app.get('/health', (req: Request, res: Response) => {
-    res.send(true);
+  res.status(200).json({ status: "success" });
 });
 
 app.use('/api/auth', AuthRoutes);
