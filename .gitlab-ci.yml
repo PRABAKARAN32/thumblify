@@ -278,10 +278,10 @@ helm-push:
     name: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
     entrypoint: [""]
   before_script:
-    - helm plugin install https://github.com/chartmuseum/helm-push
+    - export HELM_EXPERIMENTAL_OCI=1
     - helm repo add gitlab --username gitlab-ci-token --password $CI_JOB_TOKEN https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/packages/helm/stable
   script:
-    - helm push thumblify-*.tgz gitlab
+    - helm push thumblify-*.tgz oci://gitlab.com/api/v4/projects/$CI_PROJECT_ID/packages/helm
   needs:
     - job: helm-package
   
