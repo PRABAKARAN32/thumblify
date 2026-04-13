@@ -281,7 +281,7 @@ helm-push:
     - export HELM_EXPERIMENTAL_OCI=1
     - helm registry login gitlab.com --username gitlab-ci-token --password $CI_JOB_TOKEN
   script:
-    - helm push thumblify-*.tgz oci://gitlab.com/api/v4/projects/$CI_PROJECT_ID/packages/helm
+    - helm push thumblify-*.tgz oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME
   needs:
     - job: helm-package
   
