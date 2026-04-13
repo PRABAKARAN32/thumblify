@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: thumblify-backend-deployment
+  namespace: "{{ .Values.namespace }}"
+  labels:
+    app: thumblify-backend-deployment-label
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: thumblify-backend
+  template:
+    metadata:
+      labels:
+        app: thumblify-backend
+    spec:
+      containers:
+      - name: thumblify-backend
+        image: "{{ .Values.image.backend.repository }}:{{ .Values.image.backend.tag }}"
+        ports:
+        - containerPort: 3000
+        volumeMounts:
+        - name: secrets-store
+          mountPath: "/etc/secrets"
+          readOnly: true
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: thumblify-secrets

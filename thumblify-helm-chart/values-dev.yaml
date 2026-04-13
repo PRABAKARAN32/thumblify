@@ -1,0 +1,21 @@
+# Dev environment overrides
+namespace: dev
+
+image:
+  backend:
+    repository: prabakaran32/thumblify-backend
+    tag: latest
+  frontend:
+    repository: prabakaran32/thumblify-frontend
+    tag: latest
+
+replicaCount: 1
+
+ingress:
+  frontendHost: "dev-thumblify.prabakaran.tech"
+  backendHost: "dev-apithumblify.prabakaran.tech"
+  corsAllowOrigin: "https://dev-thumblify.prabakaran.tech"
+
+keyvault:
+  name: "thumblify-dev-kv"
+  tenantId: "78d58e25-79cf-496c-956b-fea1c563f7fd"

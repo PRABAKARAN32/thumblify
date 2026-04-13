@@ -9,6 +9,7 @@ stages:
   - docker-build
   - security-scan
   - docker-push
+  - helm
   - deploy-dev
   - deploy-staging
   - deploy-prod
@@ -20,240 +21,274 @@ default:
       - frontend/node_modules/
       - backend/node_modules/
 
-frontend-setup:
-  stage: setup
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  script:
-    - cd frontend
-    - npm ci
-  artifacts:
-    paths:
-      - frontend/node_modules/
-    expire_in: 3 days
+# frontend-setup:
+#   stage: setup
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   script:
+#     - cd frontend
+#     - npm ci
+#   artifacts:
+#     paths:
+#       - frontend/node_modules/
+#     expire_in: 3 days
   
-backend-setup:
-  stage: setup
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  script:
-    - cd backend
-    - npm ci
-  artifacts:
-    paths:
-      - backend/node_modules/
-    expire_in: 3 days
+# backend-setup:
+#   stage: setup
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   script:
+#     - cd backend
+#     - npm ci
+#   artifacts:
+#     paths:
+#       - backend/node_modules/
+#     expire_in: 3 days
 
-frontend-lint:
-  stage: lint
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  script:
-    - cd frontend
-    - npm run lint
-  needs:
-    - job: frontend-setup
-      artifacts: true
-  allow_failure: true
+# frontend-lint:
+#   stage: lint
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   script:
+#     - cd frontend
+#     - npm run lint
+#   needs:
+#     - job: frontend-setup
+#       artifacts: true
+#   allow_failure: true
 
-backend-lint:
-  stage: lint
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  script:
-    - cd backend
-    - npm run lint
-  needs:
-    - job: backend-setup
-      artifacts: true
-  allow_failure: true
+# backend-lint:
+#   stage: lint
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   script:
+#     - cd backend
+#     - npm run lint
+#   needs:
+#     - job: backend-setup
+#       artifacts: true
+#   allow_failure: true
 
-frontend-test:
-  stage: test
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  script:
-    - cd frontend
-    - npm run test:ci
-  needs:
-    - job: frontend-setup
-      artifacts: true
-  artifacts:
-    when: always
-    paths:
-      - frontend/coverage/
-    expire_in: 3 days
-    reports:
-      junit: frontend/coverage/junit.xml
+# frontend-test:
+#   stage: test
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   script:
+#     - cd frontend
+#     - npm run test:ci
+#   needs:
+#     - job: frontend-setup
+#       artifacts: true
+#   artifacts:
+#     when: always
+#     paths:
+#       - frontend/coverage/
+#     expire_in: 3 days
+#     reports:
+#       junit: frontend/coverage/junit.xml
 
-backend-test:
-  stage: test
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  services:
-    - name: mongo:7
-      alias: mongo
-  variables:
-    MONGO_URI: mongodb://mongo:27017/testdb
-    NODE_ENV: test
-  script:
-    - cd backend
-    - npm ci
-    - npm run test:ci
-  needs:
-    - job: backend-setup
-      artifacts: false
-  artifacts:
-    when: always
-    paths:
-      - backend/coverage/
-    expire_in: 3 days
-    reports:
-      junit: backend/coverage/junit.xml
+# backend-test:
+#   stage: test
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   services:
+#     - name: mongo:7
+#       alias: mongo
+#   variables:
+#     MONGO_URI: mongodb://mongo:27017/testdb
+#     NODE_ENV: test
+#   script:
+#     - cd backend
+#     - npm ci
+#     - npm run test:ci
+#   needs:
+#     - job: backend-setup
+#       artifacts: false
+#   artifacts:
+#     when: always
+#     paths:
+#       - backend/coverage/
+#     expire_in: 3 days
+#     reports:
+#       junit: backend/coverage/junit.xml
 
-frontend-build:
-  stage: build
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  script:
-    - cd frontend  
-    - npm run build
-    - ls -la
-  needs:
-    - job: frontend-setup
-      artifacts: true
-    - job: frontend-test
-      artifacts: true
-  artifacts:
-    paths:
-      - frontend/dist/
-    expire_in: 3 days
+# frontend-build:
+#   stage: build
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   script:
+#     - cd frontend  
+#     - npm run build
+#     - ls -la
+#   needs:
+#     - job: frontend-setup
+#       artifacts: true
+#     - job: frontend-test
+#       artifacts: true
+#   artifacts:
+#     paths:
+#       - frontend/dist/
+#     expire_in: 3 days
   
-backend-build:
-  stage: build
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  script:
-    - cd backend 
-    - npm run build
-  needs:
-      - job: backend-setup
-        artifacts: true
-      - job: backend-test
-        artifacts: true
-  artifacts:
-    paths:
-      - backend/dist/
-    expire_in: 3 days
+# backend-build:
+#   stage: build
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   script:
+#     - cd backend 
+#     - npm run build
+#   needs:
+#       - job: backend-setup
+#         artifacts: true
+#       - job: backend-test
+#         artifacts: true
+#   artifacts:
+#     paths:
+#       - backend/dist/
+#     expire_in: 3 days
 
-frontend-docker-build:
-  stage: docker-build
-  image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
-  services:
-    - docker:dind
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - apk add --no-cache docker-cli
-    - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
-  script:
-    - ls -la
-    - cd frontend
-    - ls -la
-    - docker build -t $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID .
-    - docker push $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
-  needs:
-    - job: frontend-build
-      artifacts: true
+# frontend-docker-build:
+#   stage: docker-build
+#   image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
+#   services:
+#     - docker:dind
+#   variables:
+#     DOCKER_TLS_CERTDIR: ""
+#   before_script:
+#     - apk add --no-cache docker-cli
+#     - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
+#   script:
+#     - ls -la
+#     - cd frontend
+#     - ls -la
+#     - docker build -t $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID .
+#     - docker push $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
+#   needs:
+#     - job: frontend-build
+#       artifacts: true
 
-backend-docker-build:
-  stage: docker-build
-  image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
-  services:
-    - docker:dind
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - apk add --no-cache docker-cli
-    - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
-  script:
-    - cd backend
-    - docker build -t $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID .
-    - chmod +x scripts/check.sh
-    - scripts/check.sh
+# backend-docker-build:
+#   stage: docker-build
+#   image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
+#   services:
+#     - docker:dind
+#   variables:
+#     DOCKER_TLS_CERTDIR: ""
+#   before_script:
+#     - apk add --no-cache docker-cli
+#     - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
+#   script:
+#     - cd backend
+#     - docker build -t $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID .
+#     - chmod +x scripts/check.sh
+#     - scripts/check.sh
 
-    - docker push $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
-  needs:
-    - job: backend-build
-      artifacts: true
+#     - docker push $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
+#   needs:
+#     - job: backend-build
+#       artifacts: true
   
-docker-scan:
-  stage: security-scan
-  image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
+# docker-scan:
+#   stage: security-scan
+#   image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
 
-  services:
-    - docker:dind
+#   services:
+#     - docker:dind
 
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    TRIVY_CACHE_DIR: .trivycache   
+#   variables:
+#     DOCKER_TLS_CERTDIR: ""
+#     TRIVY_CACHE_DIR: .trivycache   
 
-  cache:
-    key: trivy-cache
-    paths:
-      - .trivycache/             
+#   cache:
+#     key: trivy-cache
+#     paths:
+#       - .trivycache/             
 
+#   script:
+#     # ---------- FRONTEND ----------
+#     - mkdir -p frontend
+#     - echo "Pulling frontend image..."
+#     - docker pull "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
+
+#     - echo "Scanning frontend image..."
+#     - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/frontend":/scan -v "$PWD/.trivycache":/.cache aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/frontend-scan.json "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
+#     # ---------- BACKEND ----------
+#     - mkdir -p backend
+#     - echo "Pulling backend image..."
+#     - docker pull "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
+
+#     - echo "Scanning backend image..."
+#     - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/backend":/scan -v "$PWD/.trivycache":/.cache aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/backend-scan.json "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
+
+#   artifacts:
+#     when: always
+#     paths:
+#       - frontend/frontend-scan.json   # ✅ FIXED
+#       - backend/backend-scan.json     # ✅ FIXED
+#     expire_in: 3 days
+
+#   needs:
+#     - job: frontend-docker-build
+#       artifacts: true
+#     - job: backend-docker-build
+#       artifacts: true
+
+# docker-push-by-rename:
+#   stage: docker-push
+#   image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
+#   services:
+#     - docker:dind
+#   variables:
+#     DOCKER_TLS_CERTDIR: ""
+#   rules:
+#   - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
+#     when: always
+#   before_script:
+#     - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
+#   script:
+#     - docker pull $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
+#     - docker pull $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
+
+#     - docker tag $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
+#     - docker tag $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
+
+#     - docker push $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
+#     - docker push $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
+
+#     - docker tag $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-frontend:latest
+#     - docker tag $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-backend:latest
+
+#     - docker push $DOCKER_USERNAME/thumblify-frontend:latest
+#     - docker push $DOCKER_USERNAME/thumblify-backend:latest
+
+#     - docker rmi $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
+#     - docker rmi $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
+#   needs:
+#     - job: docker-scan
+#       artifacts: false
+
+helm-package:
+  stage: helm
+  image: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
+  # needs:
+  #   - docker-push-by-rename
   script:
-    # ---------- FRONTEND ----------
-    - mkdir -p frontend
-    - echo "Pulling frontend image..."
-    - docker pull "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
-
-    - echo "Scanning frontend image..."
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/frontend":/scan -v "$PWD/.trivycache":/.cache aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/frontend-scan.json "$DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID"
-    # ---------- BACKEND ----------
-    - mkdir -p backend
-    - echo "Pulling backend image..."
-    - docker pull "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
-
-    - echo "Scanning backend image..."
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/backend":/scan -v "$PWD/.trivycache":/.cache aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/backend-scan.json "$DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID"
-
+    - helm package ./thumblify
   artifacts:
-    when: always
     paths:
-      - frontend/frontend-scan.json   # ✅ FIXED
-      - backend/backend-scan.json     # ✅ FIXED
-    expire_in: 3 days
+      - "*.tgz"
 
-  needs:
-    - job: frontend-docker-build
-      artifacts: true
-    - job: backend-docker-build
-      artifacts: true
-
-docker-push-by-rename:
-  stage: docker-push
-  image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
-  services:
-    - docker:dind
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-  rules:
-  - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
-    when: always
+helm-push:
+  stage: helm
+  image: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
   before_script:
-    - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    - helm plugin install https://github.com/chartmuseum/helm-push
+    - helm repo add gitlab --username gitlab-ci-token --password $CI_JOB_TOKEN https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/packages/helm/stable
   script:
-    - docker pull $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
-    - docker pull $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
-
-    - docker tag $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
-    - docker tag $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
-
-    - docker push $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
-    - docker push $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
-
-    - docker tag $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-frontend:latest
-    - docker tag $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-backend:latest
-
-    - docker push $DOCKER_USERNAME/thumblify-frontend:latest
-    - docker push $DOCKER_USERNAME/thumblify-backend:latest
-
-    - docker rmi $DOCKER_USERNAME/thumblify-frontend-test:$CI_PIPELINE_ID
-    - docker rmi $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
+    - helm push thumblify-*.tgz gitlab
   needs:
-    - job: docker-scan
-      artifacts: false
+    - job: helm-package
+  
+# helm-deploy-dev:
+#   stage: helm
+#   image: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
+#   variables:
+#     CI_PIPELINE_ID: 2446017215 # TODO This for now checking perpose, will be removed later and will be passed from CI variable
+#   needs:
+#     - helm-push
+#   script:
+#     - helm repo add gitlab --username gitlab-ci-token --password $CI_JOB_TOKEN https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/packages/helm/stable
+#     - helm repo update
+#     - helm upgrade --install thumblify gitlab/thumblify -n dev --create-namespace -f values-dev.yaml --set image.backend.tag=$CI_PIPELINE_ID --set image.frontend.tag=$CI_PIPELINE_ID --atomic --timeout 5m

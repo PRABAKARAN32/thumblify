@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: thumblify-frontend-service
+  namespace: "{{ .Values.namespace }}"
+spec:
+  selector:
+    app: thumblify-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
