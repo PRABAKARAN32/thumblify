@@ -279,7 +279,7 @@ helm-push:
     entrypoint: [""]
   before_script:
     - export HELM_EXPERIMENTAL_OCI=1
-    - helm registry login gitlab.com --username gitlab-ci-token --password $CI_JOB_TOKEN
+    - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
   script:
     - helm push thumblify-*.tgz oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME
   needs:
