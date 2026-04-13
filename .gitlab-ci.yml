@@ -265,7 +265,7 @@ helm-package:
   # needs:
   #   - docker-push-by-rename
   script:
-    - helm package ./thumblify
+    - helm package ./thumblify-helm-chart
   artifacts:
     paths:
       - "*.tgz"
