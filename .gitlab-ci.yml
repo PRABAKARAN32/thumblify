@@ -320,8 +320,8 @@ k8-deploy-dev:
         echo "Waiting for ingress..."
         sleep 5
       done
-    - echo "FRONTEND_URL=$FRONTEND_URL" >> ingress_url.env
-    - echo "BACKEND_URL=$BACKEND_URL" >> ingress_url.env
+    - echo "FRONTEND_URL=${FRONTEND_URL:+https://$FRONTEND_URL}" >> ingress_url.env
+    - echo "BACKEND_URL=${BACKEND_URL:+https://$BACKEND_URL}" >> ingress_url.env
   artifacts:
     reports:
       dotenv: ingress_url.env
@@ -335,8 +335,9 @@ integration-testing:
     - apk add --no-cache curl
   script:
     - echo "Testing backend..."
-    - for i in 1 2 3 4 5; do
-       curl -f https://$BACKEND_URL/health && exit 0 || sleep 5;
+    - |
+      for i in 1 2 3 4 5; do
+       curl -f $BACKEND_URL/health && exit 0 || sleep 5;
       done
     - echo "Backend health check failed"
     - cat ingress_url.env
@@ -381,6 +382,6 @@ production-deploy:
         echo "Waiting for ingress..."
         sleep 5
       done
-    - echo "FRONTEND_URL=$FRONTEND_URL" >> ingress_url.env
-    - echo "BACKEND_URL=$BACKEND_URL" >> ingress_url.env
+    - echo "FRONTEND_URL=${FRONTEND_URL:+https://$FRONTEND_URL}" >> ingress_url.env
+    - echo "BACKEND_URL=${BACKEND_URL:+https://$BACKEND_URL}" >> ingress_url.env
   when: manual
