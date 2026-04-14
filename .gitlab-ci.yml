@@ -328,7 +328,7 @@ integration-testing:
     - job: k8-deploy-dev
       artifacts: true
 
-deployment:
+production-deploy:
   stage: production
   image: prabakaran32/helm-kubectl:latest@sha256:9a66f0784e4470f18d5181e666f36fb60d399422ad4a5f27a9cc579e3ce78966
   environment:
