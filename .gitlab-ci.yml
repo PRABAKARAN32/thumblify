@@ -285,16 +285,23 @@ default:
   # needs:
   #   - job: helm-package
 
-helm-deploy-dev:
+k8-deploy-dev:
   stage: helm
   image: 
     name: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
     entrypoint: [""]
   variables:
     CI_PIPELINE_ID: 2446017215 # TODO This for now checking perpose, will be removed later and will be passed from CI variable
+    KUBE_CONTEXT: "thumblify-gitlab-agent"
   before_script:
+    - kubectl config get-contexts
+    - kubectl config use-context $KUBE_CONTEXT
     - export HELM_EXPERIMENTAL_OCI=1
     - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
+    - apk add --no-cache curl
+    - curl -LO "https://storage.googleapis.com/kubernetes-release/release/$(curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt)/bin/linux/amd64/kubectl"
+    - chmod +x kubectl
+    - mv kubectl /usr/local/bin/
   script:
     - helm pull oci://registry.gitlab.com/prabakaranabcabc/thumblify/thumblify --version 1.0.0
     - helm install thumblify-dev-release oci://registry.gitlab.com/prabakaranabcabc/thumblify/thumblify --version 1.0.0 -n dev --create-namespace -f thumblify-helm-chart/values-dev.yaml
