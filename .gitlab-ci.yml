@@ -286,7 +286,7 @@ default:
   #   - job: helm-package
 
 kube_conn_test_job:
-  image: bitnami/kubectl:latest@sha256-ae43d1ee16cd63eee90031cc17b317013a236f459dd5982420d816b7e9a14764
+  image: bitnami/kubectl:latest
   script:
     - kubectl config get-contexts
     - kubectl config use-context path/to/agent/project:agent-name
