@@ -287,6 +287,7 @@ default:
 
 kube_conn_test_job:
   image: bitnami/kubectl:latest
+  entriespoint: [""]
   script:
     - kubectl config get-contexts
     - kubectl config use-context path/to/agent/project:agent-name
