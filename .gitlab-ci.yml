@@ -273,35 +273,42 @@ default:
 #       - "*.tgz"
 
 # helm-push:
-  stage: helm
-  image: 
-    name: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
-    entrypoint: [""]
-  before_script:
-    - export HELM_EXPERIMENTAL_OCI=1
-    - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
-  script:
-    - helm push thumblify-*.tgz oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME
-  needs:
-    - job: helm-package
-  
-helm-deploy-dev:
-  stage: helm
-  image: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
-  variables:
-    CI_PIPELINE_ID: 2446017215 # TODO This for now checking perpose, will be removed later and will be passed from CI variable
+  # stage: helm
+  # image: 
+  #   name: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
+  #   entrypoint: [""]
+  # before_script:
+  #   - export HELM_EXPERIMENTAL_OCI=1
+  #   - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
+  # script:
+  #   - helm push thumblify-*.tgz oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME
   # needs:
-  #   - helm-push
-  before_script:
-    - apk update
-    - apk add kubectl
-    - kubectl version --client
-    # - export HELM_EXPERIMENTAL_OCI=1
-    # - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
+  #   - job: helm-package
+
+kube_conn_test_job:
+  image: bitnami/kubectl:sha256-ae43d1ee16cd63eee90031cc17b317013a236f459dd5982420d816b7e9a14764
   script:
     - kubectl config get-contexts
     - kubectl config use-context path/to/agent/project:agent-name
-    - kubectl get podss
-    # - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
-    # - helm pull oci://registry.gitlab.com/prabakaranabcabc/thumblify/thumblify --version 1.0.0
-    # - helm install test-release oci://registry.gitlab.com/prabakaranabcabc/thumblify/thumblify --version 1.0.0
+    - kubectl get pods
+  
+# helm-deploy-dev:
+#   stage: helm
+#   image: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
+#   variables:
+#     CI_PIPELINE_ID: 2446017215 # TODO This for now checking perpose, will be removed later and will be passed from CI variable
+#   # needs:
+#   #   - helm-push
+#   before_script:
+#     - apk update
+#     - apk add kubectl
+#     - kubectl version --client
+#     # - export HELM_EXPERIMENTAL_OCI=1
+#     # - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
+#   script:
+#     - kubectl config get-contexts
+#     - kubectl config use-context path/to/agent/project:agent-name
+#     - kubectl get podss
+#     # - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
+#     # - helm pull oci://registry.gitlab.com/prabakaranabcabc/thumblify/thumblify --version 1.0.0
+#     # - helm install test-release oci://registry.gitlab.com/prabakaranabcabc/thumblify/thumblify --version 1.0.0
