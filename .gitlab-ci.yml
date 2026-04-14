@@ -301,8 +301,25 @@ k8-deploy-dev:
   script:
     - CHART_VERSION=$(grep '.version:' thumblify-helm-chart/Chart.yaml | awk '{print $2}')
     - helm upgrade --install thumblify-dev-release oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/thumblify --set image.backend.tag=$CI_PIPELINE_ID --set image.frontend.tag=$CI_PIPELINE_ID --version $CHART_VERSION --wait --atomic -n dev --create-namespace -f thumblify-helm-chart/values-dev.yaml
-    - FRONTEND_URL=$(kubectl -n dev get ing thumblify-frontend-ingress -o jsonpath='{.spec.rules[*].host}') 
-    - BACKEND_URL=$(kubectl -n dev get ing thumblify-backend-ingress -o jsonpath='{.spec.rules[*].host}')
+    - |
+      for i in {1..10}; do
+        FRONTEND_URL=$(kubectl -n dev get ing thumblify-frontend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
+        if [ ! -z "$FRONTEND_URL" ]; then
+          break
+        fi
+        echo "Waiting for ingress..."
+        sleep 5
+      done
+    - |
+      for i in {1..10}; do
+        BACKEND_URL=$(kubectl -n dev get ing thumblify-backend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
+        if [ ! -z "$BACKEND_URL" ]; then
+          break
+        fi
+        echo "Waiting for ingress..."
+        sleep 5
+      done
+    - touch ingress_url.env
     - echo "FRONTEND_URL=$FRONTEND_URL" >> ingress_url.env
     - echo "BACKEND_URL=$BACKEND_URL" >> ingress_url.env
   artifacts:
@@ -345,8 +362,25 @@ production-deploy:
   script:
     - CHART_VERSION=$(grep '.version:' thumblify-helm-chart/Chart.yaml | awk '{print $2}')
     - helm upgrade --install thumblify-production-release oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/thumblify --set image.backend.tag=$CI_PIPELINE_ID --set image.frontend.tag=$CI_PIPELINE_ID --version $CHART_VERSION --wait --atomic -n prod --create-namespace -f thumblify-helm-chart/values-prod.yaml
-    - FRONTEND_URL=$(kubectl -n prod get ing thumblify-frontend-ingress -o jsonpath='{.spec.rules[*].host}') 
-    - BACKEND_URL=$(kubectl -n prod get ing thumblify-backend-ingress -o jsonpath='{.spec.rules[*].host}')
+    - |
+      for i in {1..10}; do
+        FRONTEND_URL=$(kubectl -n prod get ing thumblify-frontend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
+        if [ ! -z "$FRONTEND_URL" ]; then
+          break
+        fi
+        echo "Waiting for ingress..."
+        sleep 5
+      done
+    - |
+      for i in {1..10}; do
+        BACKEND_URL=$(kubectl -n prod get ing thumblify-backend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
+        if [ ! -z "$BACKEND_URL" ]; then
+          break
+        fi
+        echo "Waiting for ingress..."
+        sleep 5
+      done
+    - touch ingress_url.env
     - echo "FRONTEND_URL=$FRONTEND_URL" >> ingress_url.env
     - echo "BACKEND_URL=$BACKEND_URL" >> ingress_url.env
   when: manual
