@@ -349,5 +349,4 @@ production-deploy:
     - BACKEND_URL=$(kubectl -n prod get ing thumblify-backend-ingress -o jsonpath='{.spec.rules[*].host}')
     - echo "FRONTEND_URL=$FRONTEND_URL" >> ingress_url.env
     - echo "BACKEND_URL=$BACKEND_URL" >> ingress_url.env
-  deployment:
-    when: manual
+  when: manual
