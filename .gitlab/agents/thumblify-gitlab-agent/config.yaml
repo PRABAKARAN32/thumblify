@@ -1,0 +1,9 @@
+ci_access:
+  projects:
+    - id: prabakaranabcabc/thumblify
+
+user_access:
+  access_as:
+    agent: {}
+  projects:
+    - id: prabakaranabcabc/thumblify

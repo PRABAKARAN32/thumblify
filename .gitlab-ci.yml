@@ -285,14 +285,14 @@ helm-push:
   needs:
     - job: helm-package
   
-# helm-deploy-dev:
-#   stage: helm
-#   image: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
-#   variables:
-#     CI_PIPELINE_ID: 2446017215 # TODO This for now checking perpose, will be removed later and will be passed from CI variable
-#   needs:
-#     - helm-push
-#   script:
-#     - helm repo add gitlab --username gitlab-ci-token --password $CI_JOB_TOKEN https://gitlab.com/api/v4/projects/$CI_PROJECT_ID/packages/helm/stable
-#     - helm repo update
-#     - helm upgrade --install thumblify gitlab/thumblify -n dev --create-namespace -f values-dev.yaml --set image.backend.tag=$CI_PIPELINE_ID --set image.frontend.tag=$CI_PIPELINE_ID --atomic --timeout 5m
+helm-deploy-dev:
+  stage: helm
+  image: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
+  variables:
+    CI_PIPELINE_ID: 2446017215 # TODO This for now checking perpose, will be removed later and will be passed from CI variable
+  needs:
+    - helm-push
+  script:
+    - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
+    - helm pull oci://registry.gitlab.com/prabakaranabcabc/thumblify/thumblify --version 1.0.0
+    - helm install test-release oci://registry.gitlab.com/prabakaranabcabc/thumblify/thumblify --version 1.0.0
