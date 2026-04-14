@@ -308,8 +308,8 @@ k8-deploy-dev:
   artifacts:
     reports:
       dotenv: ingress_url.env
-  needs:
-    - helm-push
+  # needs:
+  #   - helm-push
 
 integration-testing:
   stage: staging
