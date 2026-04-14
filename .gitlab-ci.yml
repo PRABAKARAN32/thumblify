@@ -291,7 +291,7 @@ kube_conn_test_job:
     entrypoint: [""]
   script:
     - kubectl config get-contexts
-    - kubectl config use-context path/to/agent/project:agent-name
+    - kubectl config use-context prabakaranabcabc/thumblify:thumblify-gitlab-agent
     - kubectl get pods
   
 # helm-deploy-dev:
