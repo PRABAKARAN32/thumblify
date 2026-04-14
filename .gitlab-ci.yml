@@ -298,8 +298,9 @@ k8-deploy-dev:
     - export HELM_EXPERIMENTAL_OCI=1
     - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
     - kubectl config use-context $KUBE_CONTEXT
+    - touch ingress_url.env
   script:
-    - CHART_VERSION=$(grep '.version:' thumblify-helm-chart/Chart.yaml | awk '{print $2}')
+    - CHART_VERSION=$(grep '^version:' thumblify-helm-chart/Chart.yaml | awk '{print $2}')
     - helm upgrade --install thumblify-dev-release oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/thumblify --set image.backend.tag=$CI_PIPELINE_ID --set image.frontend.tag=$CI_PIPELINE_ID --version $CHART_VERSION --wait --atomic -n dev --create-namespace -f thumblify-helm-chart/values-dev.yaml
     - |
       for i in {1..10}; do
@@ -319,7 +320,6 @@ k8-deploy-dev:
         echo "Waiting for ingress..."
         sleep 5
       done
-    - touch ingress_url.env
     - echo "FRONTEND_URL=$FRONTEND_URL" >> ingress_url.env
     - echo "BACKEND_URL=$BACKEND_URL" >> ingress_url.env
   artifacts:
@@ -359,8 +359,9 @@ production-deploy:
     - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
     - kubectl config get-contexts
     - kubectl config use-context $KUBE_CONTEXT
+    - touch ingress_url.env
   script:
-    - CHART_VERSION=$(grep '.version:' thumblify-helm-chart/Chart.yaml | awk '{print $2}')
+    - CHART_VERSION=$(grep '^version:' thumblify-helm-chart/Chart.yaml | awk '{print $2}')
     - helm upgrade --install thumblify-production-release oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/thumblify --set image.backend.tag=$CI_PIPELINE_ID --set image.frontend.tag=$CI_PIPELINE_ID --version $CHART_VERSION --wait --atomic -n prod --create-namespace -f thumblify-helm-chart/values-prod.yaml
     - |
       for i in {1..10}; do
@@ -380,7 +381,6 @@ production-deploy:
         echo "Waiting for ingress..."
         sleep 5
       done
-    - touch ingress_url.env
     - echo "FRONTEND_URL=$FRONTEND_URL" >> ingress_url.env
     - echo "BACKEND_URL=$BACKEND_URL" >> ingress_url.env
   when: manual
