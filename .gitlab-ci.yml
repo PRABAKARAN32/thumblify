@@ -136,21 +136,21 @@ variables:
 #       - frontend/dist/
 #     expire_in: 3 days
   
-# backend-build:
-#   stage: build
-#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-#   script:
-#     - cd backend 
-#     - npm run build
-#   needs:
-#       - job: backend-setup
-#         artifacts: true
-#       - job: backend-test
-#         artifacts: true
-#   artifacts:
-#     paths:
-#       - backend/dist/
-#     expire_in: 3 days
+backend-build:
+  stage: build
+  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+  script:
+    - cd backend 
+    - npm run build
+  # needs:
+  #     - job: backend-setup
+  #       artifacts: true
+  #     - job: backend-test
+  #       artifacts: true
+  artifacts:
+    paths:
+      - backend/dist/
+    expire_in: 3 days
 
 # # Useing the promotion workflow or image promotion pattern, we first build and test the images with a temporary tag (e.g., $CI_PIPELINE_ID), then scan them for vulnerabilities. If the scan passes, we retag them with the final tags (e.g., "latest" and the pipeline ID) and push to the registry. This allows us to ensure only tested and scanned images are tagged as "latest" or with the stable tag.
 # frontend-docker-build:
