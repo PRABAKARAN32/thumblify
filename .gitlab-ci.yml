@@ -401,45 +401,45 @@ backend-docker-build:
 #       artifacts: true
 
 # production-deploy:
-  stage: production
-  image: prabakaran32/helm-kubectl:latest@sha256:9a66f0784e4470f18d5181e666f36fb60d399422ad4a5f27a9cc579e3ce78966
-  environment:
-    name: prod
-    url: $FRONTEND_URL
-  needs:
-    - job: integration-testing
-  variables:
-    KUBE_CONTEXT: "$CI_PROJECT_PATH:thumblify-gitlab-agent"
-  before_script:
-    - export HELM_EXPERIMENTAL_OCI=1
-    - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
-    - kubectl config get-contexts
-    - kubectl config use-context $KUBE_CONTEXT
-    - touch ingress_url.env
-  script:
-    - CHART_VERSION="1.0.$CI_PIPELINE_ID"
-    - helm upgrade --install thumblify-production-release oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/thumblify --set image.backend.tag=$CI_PIPELINE_ID --set image.frontend.tag=$CI_PIPELINE_ID --version $CHART_VERSION --wait --atomic -n prod --create-namespace -f thumblify-helm-chart/values-prod.yaml
-    - |
-      for i in {1..10}; do
-        FRONTEND_URL=$(kubectl -n prod get ing thumblify-frontend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
-        if [ ! -z "$FRONTEND_URL" ]; then
-          break
-        fi
-        echo "Waiting for ingress..."
-        sleep 5
-      done
-    - |
-      for i in {1..10}; do
-        BACKEND_URL=$(kubectl -n prod get ing thumblify-backend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
-        if [ ! -z "$BACKEND_URL" ]; then
-          break
-        fi
-        echo "Waiting for ingress..."
-        sleep 5
-      done
-    - echo "FRONTEND_URL=${FRONTEND_URL:+https://$FRONTEND_URL}" >> ingress_url.env
-    - echo "BACKEND_URL=${BACKEND_URL:+https://$BACKEND_URL}" >> ingress_url.env
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
-      when: manual
-  interruptible: false
+  # stage: production
+  # image: prabakaran32/helm-kubectl:latest@sha256:9a66f0784e4470f18d5181e666f36fb60d399422ad4a5f27a9cc579e3ce78966
+  # environment:
+  #   name: prod
+  #   url: $FRONTEND_URL
+  # needs:
+  #   - job: integration-testing
+  # variables:
+  #   KUBE_CONTEXT: "$CI_PROJECT_PATH:thumblify-gitlab-agent"
+  # before_script:
+  #   - export HELM_EXPERIMENTAL_OCI=1
+  #   - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
+  #   - kubectl config get-contexts
+  #   - kubectl config use-context $KUBE_CONTEXT
+  #   - touch ingress_url.env
+  # script:
+  #   - CHART_VERSION="1.0.$CI_PIPELINE_ID"
+  #   - helm upgrade --install thumblify-production-release oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/thumblify --set image.backend.tag=$CI_PIPELINE_ID --set image.frontend.tag=$CI_PIPELINE_ID --version $CHART_VERSION --wait --atomic -n prod --create-namespace -f thumblify-helm-chart/values-prod.yaml
+  #   - |
+  #     for i in {1..10}; do
+  #       FRONTEND_URL=$(kubectl -n prod get ing thumblify-frontend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
+  #       if [ ! -z "$FRONTEND_URL" ]; then
+  #         break
+  #       fi
+  #       echo "Waiting for ingress..."
+  #       sleep 5
+  #     done
+  #   - |
+  #     for i in {1..10}; do
+  #       BACKEND_URL=$(kubectl -n prod get ing thumblify-backend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
+  #       if [ ! -z "$BACKEND_URL" ]; then
+  #         break
+  #       fi
+  #       echo "Waiting for ingress..."
+  #       sleep 5
+  #     done
+  #   - echo "FRONTEND_URL=${FRONTEND_URL:+https://$FRONTEND_URL}" >> ingress_url.env
+  #   - echo "BACKEND_URL=${BACKEND_URL:+https://$BACKEND_URL}" >> ingress_url.env
+  # rules:
+  #   - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
+  #     when: manual
+  # interruptible: false
