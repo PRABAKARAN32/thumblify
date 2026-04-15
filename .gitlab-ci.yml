@@ -68,6 +68,7 @@ frontend-lint:
     - job: frontend-setup
       artifacts: true
   allow_failure: true
+  retry: 0
 
 backend-lint:
   stage: lint
@@ -79,6 +80,7 @@ backend-lint:
     - job: backend-setup
       artifacts: true
   allow_failure: true
+  retry: 0
 
 frontend-test:
   stage: test
