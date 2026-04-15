@@ -47,16 +47,16 @@ variables:
 #       - frontend/node_modules/
 #     expire_in: 3 days
   
-# backend-setup:
-#   stage: setup
-#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-#   script:
-#     - cd backend
-#     - npm ci --cache ../.npm --prefer-offline
-#   artifacts:
-#     paths:
-#       - backend/node_modules/
-#     expire_in: 3 days
+backend-setup:
+  stage: setup
+  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+  script:
+    - cd backend
+    - npm ci --cache ../.npm --prefer-offline
+  artifacts:
+    paths:
+      - backend/node_modules/
+    expire_in: 3 days
 
 # frontend-lint:
 #   stage: lint
@@ -69,16 +69,16 @@ variables:
 #       artifacts: true
 #   allow_failure: true
 
-# backend-lint:
-#   stage: lint
-#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-#   script:
-#     - cd backend
-#     - npm run lint
-#   needs:
-#     - job: backend-setup
-#       artifacts: true
-#   allow_failure: true
+backend-lint:
+  stage: lint
+  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+  script:
+    - cd backend
+    - npm run lint
+  needs:
+    - job: backend-setup
+      artifacts: true
+  allow_failure: true
 
 # frontend-test:
 #   stage: test
@@ -97,28 +97,28 @@ variables:
 #     reports:
 #       junit: frontend/coverage/junit.xml
 
-# backend-test:
-#   stage: test
-#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-#   services:
-#     - name: mongo:7
-#       alias: mongo
-#   variables:
-#     MONGO_URI: mongodb://mongo:27017/testdb
-#     NODE_ENV: test
-#   script:
-#     - cd backend
-#     - npm run test:ci
-#   needs:
-#     - job: backend-setup
-#       artifacts: true
-#   artifacts:
-#     when: always
-#     paths:
-#       - backend/coverage/
-#     expire_in: 3 days
-#     reports:
-#       junit: backend/coverage/junit.xml
+backend-test:
+  stage: test
+  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+  services:
+    - name: mongo:7
+      alias: mongo
+  variables:
+    MONGO_URI: mongodb://mongo:27017/testdb
+    NODE_ENV: test
+  script:
+    - cd backend
+    - npm run test:ci
+  needs:
+    - job: backend-setup
+      artifacts: true
+  artifacts:
+    when: always
+    paths:
+      - backend/coverage/
+    expire_in: 3 days
+    reports:
+      junit: backend/coverage/junit.xml
 
 # frontend-build:
 #   stage: build
@@ -142,11 +142,11 @@ backend-build:
   script:
     - cd backend 
     - npm run build
-  # needs:
-  #     - job: backend-setup
-  #       artifacts: true
-  #     - job: backend-test
-  #       artifacts: true
+  needs:
+      - job: backend-setup
+        artifacts: true
+      - job: backend-test
+        artifacts: true
   artifacts:
     paths:
       - backend/dist/
