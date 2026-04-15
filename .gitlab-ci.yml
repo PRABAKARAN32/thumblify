@@ -444,4 +444,7 @@ production-deploy:
   rules:
     - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
       when: manual
+  artifacts:
+    reports:
+      dotenv: ingress_url.env
   interruptible: false
