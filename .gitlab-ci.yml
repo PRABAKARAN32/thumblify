@@ -443,5 +443,3 @@ production-deploy:
     - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
       when: manual
   interruptible: false
-
-timeout: 45m
