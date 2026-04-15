@@ -29,7 +29,7 @@ docker run -d \
   -e MONGODB_URI="$MONGODB_URI" \
   -e SESSION_SECRET="$SESSION_SECRET" \
   -e GEMINI_API_KEY="$GEMINI_API_KEY" \
-  $DOCKER_USERNAME/thumblify-backend-test:$CI_PIPELINE_ID
+  $CI_REGISTRY_IMAGE/thumblify-backend-test:$CI_PIPELINE_ID
 
 echo "Waiting for backend container to be ready on port $PORT..."
 
