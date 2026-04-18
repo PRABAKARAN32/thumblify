@@ -7,6 +7,8 @@ import MongoStore from 'connect-mongo';
 import AuthRoutes from './routs/AuthRoutes.js';
 import ThumbnailRoutes from './routs/ThumbnailRoutes.js';
 import UserRouts from './routs/UserRouts.js';
+import { register } from './controllers/MetricsControllers.js';
+import { metricsMiddleware } from './middlewares/metricsMiddleware.js';
 
 declare module 'express-session' {
     interface SessionData {
@@ -59,6 +61,12 @@ app.use(session({
 }))
 
 app.use(express.json());
+
+// ─── /metrics endpoint — this is what Prometheus scrapes ─────────────────────
+app.get('/metrics', async (req, res) => {
+  res.set('Content-Type', register.contentType);
+  res.end(await register.metrics());
+});
 
 app.get('/', (req: Request, res: Response) => {
     res.send('Server is Live!');
