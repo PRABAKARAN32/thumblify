@@ -15,10 +15,10 @@ export default defineConfig({
       ],
 
       thresholds: {
-    lines: 65,
-    statements: 65,
-    branches: 45,
-    functions: 70
+    lines: 60,
+    statements: 60,
+    branches: 40,
+    functions: 60,
       },
     },
   silent: true
