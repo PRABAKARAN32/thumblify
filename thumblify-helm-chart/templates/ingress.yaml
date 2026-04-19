@@ -2,7 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: thumblify-frontend-ingress
-  namespace: "{{ .Values.namespace }}"
+  namespace: "{{ .Values.namespace }}"                    
 spec:
   ingressClassName: nginx
   rules:
