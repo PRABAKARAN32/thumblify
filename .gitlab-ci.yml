@@ -251,6 +251,8 @@ stages:
 dependency_scanning:
   stage: security-scan
   dependencies: []
+  before_script:
+    - cp frontend/package-lock.json package-lock.json || true
 
 # docker-push-by-rename:
 #   stage: docker-push
