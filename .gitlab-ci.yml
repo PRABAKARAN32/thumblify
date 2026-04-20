@@ -1,6 +1,6 @@
 include:
   # - template: Security/SAST.gitlab-ci.yml
-  - template: Security/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
 
 workflow:
   name: "Thumblify CI/CD Pipeline"
@@ -251,9 +251,8 @@ stages:
 dependency_scanning:
   stage: security-scan
   dependencies: []
-  before_script:
-    - cp frontend/package-lock.json package-lock.json || true
-
+  rules:
+    - when: always
 # docker-push-by-rename:
 #   stage: docker-push
 #   image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
