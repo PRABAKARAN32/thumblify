@@ -8,18 +8,18 @@ workflow:
 #   - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 #   - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
 
-# stages:
-#   - setup
-#   - lint
-#   - test
-#   - build
-#   - docker-build
-#   - security-scan
-#   - docker-push
-#   - helm
-#   - dev-deploy
-#   - staging
-#   - production
+stages:
+  - setup
+  - lint
+  - test
+  - build
+  - docker-build
+  - security-scan
+  - docker-push
+  - helm
+  - dev-deploy
+  - staging
+  - production
 
 # default:
 #   interruptible: true
