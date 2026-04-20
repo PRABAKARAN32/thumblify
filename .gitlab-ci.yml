@@ -248,21 +248,13 @@ semgrep-sast:
     - job: frontend-test
     - job: backend-test
 
-dependency_scanning_frontend:
-  extends: .dependency_scanning
+dependency_scanning:
   stage: security-scan
-  need:
+  needs:
     - job: frontend-test
-  variables:
-    DS_PROJECT_PATH: "frontend"
-
-dependency_scanning_backend:
-  extends: .dependency_scanning
-  stage: security-scan
-  need:
     - job: backend-test
   variables:
-    DS_PROJECT_PATH: "backend"
+    DS_PROJECT_PATH: "frontend backend"
 
 docker-push-by-rename:
   stage: docker-push
