@@ -251,12 +251,16 @@ semgrep-sast:
 dependency_scanning_frontend:
   extends: .dependency_scanning
   stage: security-scan
+  need:
+    - job: frontend-test
   variables:
     DS_PROJECT_PATH: "frontend"
 
 dependency_scanning_backend:
   extends: .dependency_scanning
   stage: security-scan
+  need:
+    - job: backend-test
   variables:
     DS_PROJECT_PATH: "backend"
 
