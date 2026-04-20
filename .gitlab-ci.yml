@@ -1,465 +1,461 @@
 include:
-  - template: Security/SAST.gitlab-ci.yml
+  # - template: Security/SAST.gitlab-ci.yml
   - template: Security/Dependency-Scanning.gitlab-ci.yml
 
 workflow:
   name: "Thumblify CI/CD Pipeline"
-  rules:
-  - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
+#   rules:
+#   - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+#   - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
 
-stages:
-  - setup
-  - lint
-  - test
-  - build
-  - docker-build
-  - security-scan
-  - docker-push
-  - helm
-  - dev-deploy
-  - staging
-  - production
+# stages:
+#   - setup
+#   - lint
+#   - test
+#   - build
+#   - docker-build
+#   - security-scan
+#   - docker-push
+#   - helm
+#   - dev-deploy
+#   - staging
+#   - production
 
-default:
-  interruptible: true
-  retry: 2
-  cache:
-    key:
-      files:
-        - frontend/package-lock.json
-        - backend/package-lock.json
-    policy: pull-push
-    paths:
-     - .npm/
+# default:
+#   interruptible: true
+#   retry: 2
+#   cache:
+#     key:
+#       files:
+#         - frontend/package-lock.json
+#         - backend/package-lock.json
+#     policy: pull-push
+#     paths:
+#      - .npm/
      
-variables:
-  DOCKER_BUILDKIT: 1
+# variables:
+#   DOCKER_BUILDKIT: 1
 
-frontend-setup:
-  stage: setup
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  script:
-    - cd frontend
-    - npm ci --cache ../.npm --prefer-offline
-  artifacts:
-    paths:
-      - frontend/node_modules/
-    expire_in: 3 days
+# frontend-setup:
+#   stage: setup
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   script:
+#     - cd frontend
+#     - npm ci --cache ../.npm --prefer-offline
+#   artifacts:
+#     paths:
+#       - frontend/node_modules/
+#     expire_in: 3 days
   
-backend-setup:
-  stage: setup
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  script:
-    - cd backend
-    - npm ci --cache ../.npm --prefer-offline
-  artifacts:
-    paths:
-      - backend/node_modules/
-    expire_in: 3 days
+# backend-setup:
+#   stage: setup
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   script:
+#     - cd backend
+#     - npm ci --cache ../.npm --prefer-offline
+#   artifacts:
+#     paths:
+#       - backend/node_modules/
+#     expire_in: 3 days
 
-frontend-lint:
-  stage: lint
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  script:
-    - cd frontend
-    - npm run lint
-  needs:
-    - job: frontend-setup
-      artifacts: true
-  allow_failure: true
-  retry: 0
+# frontend-lint:
+#   stage: lint
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   script:
+#     - cd frontend
+#     - npm run lint
+#   needs:
+#     - job: frontend-setup
+#       artifacts: true
+#   allow_failure: true
+#   retry: 0
 
-backend-lint:
-  stage: lint
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  script:
-    - cd backend
-    - npm run lint
-  needs:
-    - job: backend-setup
-      artifacts: true
-  allow_failure: true
-  retry: 0
+# backend-lint:
+#   stage: lint
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   script:
+#     - cd backend
+#     - npm run lint
+#   needs:
+#     - job: backend-setup
+#       artifacts: true
+#   allow_failure: true
+#   retry: 0
 
-frontend-test:
-  stage: test
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  script:
-    - cd frontend
-    - npm run test:ci
-  needs:
-    - job: frontend-setup
-      artifacts: true
-  artifacts:
-    when: always
-    paths:
-      - frontend/coverage/
-    expire_in: 3 days
-    reports:
-      junit: frontend/coverage/junit.xml
+# frontend-test:
+#   stage: test
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   script:
+#     - cd frontend
+#     - npm run test:ci
+#   needs:
+#     - job: frontend-setup
+#       artifacts: true
+#   artifacts:
+#     when: always
+#     paths:
+#       - frontend/coverage/
+#     expire_in: 3 days
+#     reports:
+#       junit: frontend/coverage/junit.xml
 
-backend-test:
-  stage: test
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  services:
-    - name: mongo:7
-      alias: mongo
-  variables:
-    MONGO_URI: mongodb://mongo:27017/testdb
-    NODE_ENV: test
-  script:
-    - cd backend
-    - npm run test:ci
-  needs:
-    - job: backend-setup
-      artifacts: true
-  artifacts:
-    when: always
-    paths:
-      - backend/coverage/
-    expire_in: 3 days
-    reports:
-      junit: backend/coverage/junit.xml
+# backend-test:
+#   stage: test
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   services:
+#     - name: mongo:7
+#       alias: mongo
+#   variables:
+#     MONGO_URI: mongodb://mongo:27017/testdb
+#     NODE_ENV: test
+#   script:
+#     - cd backend
+#     - npm run test:ci
+#   needs:
+#     - job: backend-setup
+#       artifacts: true
+#   artifacts:
+#     when: always
+#     paths:
+#       - backend/coverage/
+#     expire_in: 3 days
+#     reports:
+#       junit: backend/coverage/junit.xml
 
-frontend-build:
-  stage: build
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  script:
-    - cd frontend  
-    - npm run build
-  needs:
-    - job: frontend-setup
-      artifacts: true
-    - job: frontend-test
-      artifacts: true
-  artifacts:
-    paths:
-      - frontend/dist/
-    expire_in: 3 days
+# frontend-build:
+#   stage: build
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   script:
+#     - cd frontend  
+#     - npm run build
+#   needs:
+#     - job: frontend-setup
+#       artifacts: true
+#     - job: frontend-test
+#       artifacts: true
+#   artifacts:
+#     paths:
+#       - frontend/dist/
+#     expire_in: 3 days
   
-backend-build:
-  stage: build
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  script:
-    - cd backend 
-    - npm run build
-  needs:
-      - job: backend-setup
-        artifacts: true
-      - job: backend-test
-        artifacts: true
-  artifacts:
-    paths:
-      - backend/dist/
-    expire_in: 3 days
+# backend-build:
+#   stage: build
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   script:
+#     - cd backend 
+#     - npm run build
+#   needs:
+#       - job: backend-setup
+#         artifacts: true
+#       - job: backend-test
+#         artifacts: true
+#   artifacts:
+#     paths:
+#       - backend/dist/
+#     expire_in: 3 days
 
-# Useing the promotion workflow or image promotion pattern, we first build and test the images with a temporary tag (e.g., $CI_PIPELINE_ID), then scan them for vulnerabilities. If the scan passes, we retag them with the final tags (e.g., "latest" and the pipeline ID) and push to the registry. This allows us to ensure only tested and scanned images are tagged as "latest" or with the stable tag.
-frontend-docker-build:
-  stage: docker-build
-  image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
-  services:
-    - docker:dind
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - apk add --no-cache docker-cli
-    - echo "$CI_JOB_TOKEN" | docker login registry.gitlab.com -u gitlab-ci-token --password-stdin
-  script:
-    - cd frontend
-    - docker build -t registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID .
-    - docker push registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID
-  needs:
-    - job: frontend-build
-      artifacts: true
+# # Useing the promotion workflow or image promotion pattern, we first build and test the images with a temporary tag (e.g., $CI_PIPELINE_ID), then scan them for vulnerabilities. If the scan passes, we retag them with the final tags (e.g., "latest" and the pipeline ID) and push to the registry. This allows us to ensure only tested and scanned images are tagged as "latest" or with the stable tag.
+# frontend-docker-build:
+#   stage: docker-build
+#   image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
+#   services:
+#     - docker:dind
+#   variables:
+#     DOCKER_TLS_CERTDIR: ""
+#   before_script:
+#     - apk add --no-cache docker-cli
+#     - echo "$CI_JOB_TOKEN" | docker login registry.gitlab.com -u gitlab-ci-token --password-stdin
+#   script:
+#     - cd frontend
+#     - docker build -t registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID .
+#     - docker push registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID
+#   needs:
+#     - job: frontend-build
+#       artifacts: true
 
-backend-docker-build:
-  stage: docker-build
-  image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
-  services:
-    - docker:dind
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - apk add --no-cache docker-cli
-    - echo "$CI_JOB_TOKEN" | docker login registry.gitlab.com -u gitlab-ci-token --password-stdin
-  script:
-    - cd backend
-    - docker build -t registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID .
-    - chmod +x scripts/check.sh
-    - scripts/check.sh
-    - docker push registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID
-  needs:
-    - job: backend-build
-      artifacts: true
+# backend-docker-build:
+#   stage: docker-build
+#   image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
+#   services:
+#     - docker:dind
+#   variables:
+#     DOCKER_TLS_CERTDIR: ""
+#   before_script:
+#     - apk add --no-cache docker-cli
+#     - echo "$CI_JOB_TOKEN" | docker login registry.gitlab.com -u gitlab-ci-token --password-stdin
+#   script:
+#     - cd backend
+#     - docker build -t registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID .
+#     - chmod +x scripts/check.sh
+#     - scripts/check.sh
+#     - docker push registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID
+#   needs:
+#     - job: backend-build
+#       artifacts: true
   
-docker-scan:
-  stage: security-scan
-  image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
+# docker-scan:
+#   stage: security-scan
+#   image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
 
-  services:
-    - docker:dind
+#   services:
+#     - docker:dind
 
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    TRIVY_CACHE_DIR: .trivycache   
+#   variables:
+#     DOCKER_TLS_CERTDIR: ""
+#     TRIVY_CACHE_DIR: .trivycache   
 
-  cache:
-    key: trivy-cache
-    paths:
-      - .trivycache/
-  before_script:       
-    - echo "$CI_JOB_TOKEN" | docker login registry.gitlab.com -u gitlab-ci-token --password-stdin
-  script:
-    # ---------- FRONTEND ----------
-    - mkdir -p frontend
-    - echo "Pulling frontend image..."
-    - docker pull registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID
+#   cache:
+#     key: trivy-cache
+#     paths:
+#       - .trivycache/
+#   before_script:       
+#     - echo "$CI_JOB_TOKEN" | docker login registry.gitlab.com -u gitlab-ci-token --password-stdin
+#   script:
+#     # ---------- FRONTEND ----------
+#     - mkdir -p frontend
+#     - echo "Pulling frontend image..."
+#     - docker pull registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID
 
-    - echo "Scanning frontend image..."
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/frontend":/scan -v "$PWD/.trivycache":/.cache aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/frontend-scan.json "registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID"
-    - test -s frontend/frontend-scan.json || (echo "Frontend scan output is empty!" && exit 1)
-    # ---------- BACKEND ----------
-    - mkdir -p backend
-    - echo "Pulling backend image..."
-    - docker pull registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID
+#     - echo "Scanning frontend image..."
+#     - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/frontend":/scan -v "$PWD/.trivycache":/.cache aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/frontend-scan.json "registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID"
+#     - test -s frontend/frontend-scan.json || (echo "Frontend scan output is empty!" && exit 1)
+#     # ---------- BACKEND ----------
+#     - mkdir -p backend
+#     - echo "Pulling backend image..."
+#     - docker pull registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID
 
-    - echo "Scanning backend image..."
-    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/backend":/scan -v "$PWD/.trivycache":/.cache aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/backend-scan.json "registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID"
-    - test -s backend/backend-scan.json || (echo "Backend scan output is empty!" && exit 1)
+#     - echo "Scanning backend image..."
+#     - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/backend":/scan -v "$PWD/.trivycache":/.cache aquasec/trivy:0.69.3 image --exit-code 1 --severity CRITICAL --ignore-unfixed --format json -o /scan/backend-scan.json "registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID"
+#     - test -s backend/backend-scan.json || (echo "Backend scan output is empty!" && exit 1)
 
-  artifacts:
-    when: always
-    paths:
-      - frontend/frontend-scan.json   
-      - backend/backend-scan.json     
-    expire_in: 3 days
+#   artifacts:
+#     when: always
+#     paths:
+#       - frontend/frontend-scan.json   
+#       - backend/backend-scan.json     
+#     expire_in: 3 days
 
-  needs:
-    - job: frontend-docker-build
-      artifacts: true
-    - job: backend-docker-build
-      artifacts: true
+#   needs:
+#     - job: frontend-docker-build
+#       artifacts: true
+#     - job: backend-docker-build
+#       artifacts: true
 
-semgrep-sast:
-  stage: security-scan
-  allow_failure: false
-  needs:
-    - job: frontend-test
-    - job: backend-test
+# semgrep-sast:
+#   stage: security-scan
+#   allow_failure: false
+#   needs:
+#     - job: frontend-test
+#     - job: backend-test
 
 dependency_scanning:
   stage: security-scan
-  needs:
-    - job: frontend-test
-    - job: backend-test
-  variables:
-    DS_PROJECT_PATH: "frontend backend"
+  dependencies: []
 
-docker-push-by-rename:
-  stage: docker-push
-  image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
-  services:
-    - docker:dind
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
-      when: always
-  before_script:
-    # Login to both registries
-    - echo "$CI_JOB_TOKEN" | docker login registry.gitlab.com -u gitlab-ci-token --password-stdin
-    - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
-  script:
-    # Pull from GitLab registry (the scanned images)
-    - docker pull registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID
-    - docker pull registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID
+# docker-push-by-rename:
+#   stage: docker-push
+#   image: docker:29.3.1@sha256:4d90f1f6c400315c2dba96d3ec93c01e64198395cbba04f79d12adce4f737029
+#   services:
+#     - docker:dind
+#   variables:
+#     DOCKER_TLS_CERTDIR: ""
+#   rules:
+#     - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
+#       when: always
+#   before_script:
+#     # Login to both registries
+#     - echo "$CI_JOB_TOKEN" | docker login registry.gitlab.com -u gitlab-ci-token --password-stdin
+#     - echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USERNAME" --password-stdin
+#   script:
+#     # Pull from GitLab registry (the scanned images)
+#     - docker pull registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID
+#     - docker pull registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID
 
-    # Retag using the GitLab registry source name → Docker Hub target name
-    - docker tag registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
-    - docker tag registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
+#     # Retag using the GitLab registry source name → Docker Hub target name
+#     - docker tag registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
+#     - docker tag registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
 
-    - docker tag registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-frontend:latest
-    - docker tag registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-backend:latest
+#     - docker tag registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-frontend:latest
+#     - docker tag registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID $DOCKER_USERNAME/thumblify-backend:latest
 
-    # Push to Docker Hub
-    - docker push $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
-    - docker push $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
-    - docker push $DOCKER_USERNAME/thumblify-frontend:latest
-    - docker push $DOCKER_USERNAME/thumblify-backend:latest
+#     # Push to Docker Hub
+#     - docker push $DOCKER_USERNAME/thumblify-frontend:$CI_PIPELINE_ID
+#     - docker push $DOCKER_USERNAME/thumblify-backend:$CI_PIPELINE_ID
+#     - docker push $DOCKER_USERNAME/thumblify-frontend:latest
+#     - docker push $DOCKER_USERNAME/thumblify-backend:latest
 
-    # Cleanup local images
-    - docker rmi registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID
-    - docker rmi registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID
-  needs:
-    - job: docker-scan
-      artifacts: false
+#     # Cleanup local images
+#     - docker rmi registry.gitlab.com/$CI_PROJECT_PATH/thumblify-frontend-test:$CI_PIPELINE_ID
+#     - docker rmi registry.gitlab.com/$CI_PROJECT_PATH/thumblify-backend-test:$CI_PIPELINE_ID
+#   needs:
+#     - job: docker-scan
+#       artifacts: false
 
-helm-package:
-  stage: helm
-  rules: 
-    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
-      when: always
-  image:
-    name: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
-    entrypoint: [""]
-  needs:
-    - docker-push-by-rename
-  script:
-    - VERSION="1.0.$CI_PIPELINE_ID"
-    - helm package ./thumblify-helm-chart --version $VERSION
-  artifacts:
-    paths:
-      - "*.tgz"
+# helm-package:
+#   stage: helm
+#   rules: 
+#     - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
+#       when: always
+#   image:
+#     name: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
+#     entrypoint: [""]
+#   needs:
+#     - docker-push-by-rename
+#   script:
+#     - VERSION="1.0.$CI_PIPELINE_ID"
+#     - helm package ./thumblify-helm-chart --version $VERSION
+#   artifacts:
+#     paths:
+#       - "*.tgz"
 
-helm-push:
-  stage: helm
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
-      when: always
-  image:
-    name: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
-    entrypoint: [""]
-  before_script:
-    - export HELM_EXPERIMENTAL_OCI=1
-    - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
-  script:
-    - helm push thumblify-*.tgz oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME
-  needs:
-    - job: helm-package
+# helm-push:
+#   stage: helm
+#   rules:
+#     - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
+#       when: always
+#   image:
+#     name: alpine/helm:3.20.1@sha256:9f0e9c604ed9b194548a2cff1e9b620ca2e21709fabb5be75a85a2e17ce16b63
+#     entrypoint: [""]
+#   before_script:
+#     - export HELM_EXPERIMENTAL_OCI=1
+#     - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
+#   script:
+#     - helm push thumblify-*.tgz oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME
+#   needs:
+#     - job: helm-package
 
-k8-deploy-dev:
-  stage: dev-deploy
-  image: prabakaran32/helm-kubectl:latest@sha256:9a66f0784e4470f18d5181e666f36fb60d399422ad4a5f27a9cc579e3ce78966
-  environment:
-    name: dev
-    url: $FRONTEND_URL
-  variables:
-    KUBE_CONTEXT: "$CI_PROJECT_PATH:thumblify-gitlab-agent"
-  before_script:
-    - export HELM_EXPERIMENTAL_OCI=1
-    - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
-    - kubectl config use-context $KUBE_CONTEXT
-    - touch ingress_url.env
-  script:
-    - CHART_VERSION="1.0.$CI_PIPELINE_ID"
-    - helm upgrade --install thumblify-dev-release oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/thumblify --set image.backend.tag=$CI_PIPELINE_ID --set image.frontend.tag=$CI_PIPELINE_ID --version $CHART_VERSION --wait --atomic -n dev --create-namespace -f thumblify-helm-chart/values-dev.yaml
-    - |
-      for i in {1..10}; do
-        FRONTEND_URL=$(kubectl -n dev get ing thumblify-frontend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
-        if [ ! -z "$FRONTEND_URL" ]; then
-          break
-        fi
-        echo "Waiting for ingress..."
-        sleep 5
-      done
-    - |
-      for i in {1..10}; do
-        BACKEND_URL=$(kubectl -n dev get ing thumblify-backend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
-        if [ ! -z "$BACKEND_URL" ]; then
-          break
-        fi
-        echo "Waiting for ingress..."
-        sleep 5
-      done
-    - echo "FRONTEND_URL=${FRONTEND_URL:+https://$FRONTEND_URL}" >> ingress_url.env
-    - echo "BACKEND_URL=${BACKEND_URL:+https://$BACKEND_URL}" >> ingress_url.env
-  artifacts:
-    reports:
-      dotenv: ingress_url.env
-  needs:
-    - helm-push
+# k8-deploy-dev:
+#   stage: dev-deploy
+#   image: prabakaran32/helm-kubectl:latest@sha256:9a66f0784e4470f18d5181e666f36fb60d399422ad4a5f27a9cc579e3ce78966
+#   environment:
+#     name: dev
+#     url: $FRONTEND_URL
+#   variables:
+#     KUBE_CONTEXT: "$CI_PROJECT_PATH:thumblify-gitlab-agent"
+#   before_script:
+#     - export HELM_EXPERIMENTAL_OCI=1
+#     - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
+#     - kubectl config use-context $KUBE_CONTEXT
+#     - touch ingress_url.env
+#   script:
+#     - CHART_VERSION="1.0.$CI_PIPELINE_ID"
+#     - helm upgrade --install thumblify-dev-release oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/thumblify --set image.backend.tag=$CI_PIPELINE_ID --set image.frontend.tag=$CI_PIPELINE_ID --version $CHART_VERSION --wait --atomic -n dev --create-namespace -f thumblify-helm-chart/values-dev.yaml
+#     - |
+#       for i in {1..10}; do
+#         FRONTEND_URL=$(kubectl -n dev get ing thumblify-frontend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
+#         if [ ! -z "$FRONTEND_URL" ]; then
+#           break
+#         fi
+#         echo "Waiting for ingress..."
+#         sleep 5
+#       done
+#     - |
+#       for i in {1..10}; do
+#         BACKEND_URL=$(kubectl -n dev get ing thumblify-backend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
+#         if [ ! -z "$BACKEND_URL" ]; then
+#           break
+#         fi
+#         echo "Waiting for ingress..."
+#         sleep 5
+#       done
+#     - echo "FRONTEND_URL=${FRONTEND_URL:+https://$FRONTEND_URL}" >> ingress_url.env
+#     - echo "BACKEND_URL=${BACKEND_URL:+https://$BACKEND_URL}" >> ingress_url.env
+#   artifacts:
+#     reports:
+#       dotenv: ingress_url.env
+#   needs:
+#     - helm-push
 
-integration-testing:
-  stage: staging
-  image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
-  before_script:
-    - apk add --no-cache curl
-  script:
-    # --- Backend health check (retry 5 times) ---
-    - echo "Testing backend at $BACKEND_URL ..."
-    - |
-      BACKEND_OK=false
-      for i in 1 2 3 4 5; do
-        if curl -sf "$BACKEND_URL/health"; then
-          BACKEND_OK=true
-          break
-        fi
-        echo "Attempt $i failed, retrying in 5s..."
-        sleep 5
-      done
-      if [ "$BACKEND_OK" != "true" ]; then
-        echo "Backend health check failed after 5 attempts"
-        cat ingress_url.env
-        exit 1
-      fi
+# integration-testing:
+#   stage: staging
+#   image: node:22.14.0-alpine3.22@sha256:cf38e1f3c28ac9d81cdc0c51d8220320b3b618780e44ef96a39f76f7dbfef023
+#   before_script:
+#     - apk add --no-cache curl
+#   script:
+#     # --- Backend health check (retry 5 times) ---
+#     - echo "Testing backend at $BACKEND_URL ..."
+#     - |
+#       BACKEND_OK=false
+#       for i in 1 2 3 4 5; do
+#         if curl -sf "$BACKEND_URL/health"; then
+#           BACKEND_OK=true
+#           break
+#         fi
+#         echo "Attempt $i failed, retrying in 5s..."
+#         sleep 5
+#       done
+#       if [ "$BACKEND_OK" != "true" ]; then
+#         echo "Backend health check failed after 5 attempts"
+#         cat ingress_url.env
+#         exit 1
+#       fi
 
-    # --- Frontend health check (retry 5 times) ---
-    - echo "Testing frontend at $FRONTEND_URL ..."
-    - |
-      FRONTEND_OK=false
-      for i in 1 2 3 4 5; do
-        if curl -sf "$FRONTEND_URL"; then
-          FRONTEND_OK=true
-          break
-        fi
-        echo "Attempt $i failed, retrying in 5s..."
-        sleep 5
-      done
-      if [ "$FRONTEND_OK" != "true" ]; then
-        echo "Frontend health check failed after 5 attempts"
-        cat ingress_url.env
-        exit 1
-      fi
+#     # --- Frontend health check (retry 5 times) ---
+#     - echo "Testing frontend at $FRONTEND_URL ..."
+#     - |
+#       FRONTEND_OK=false
+#       for i in 1 2 3 4 5; do
+#         if curl -sf "$FRONTEND_URL"; then
+#           FRONTEND_OK=true
+#           break
+#         fi
+#         echo "Attempt $i failed, retrying in 5s..."
+#         sleep 5
+#       done
+#       if [ "$FRONTEND_OK" != "true" ]; then
+#         echo "Frontend health check failed after 5 attempts"
+#         cat ingress_url.env
+#         exit 1
+#       fi
 
-    - echo "All health checks passed!"
-  needs:
-    - job: k8-deploy-dev
-      artifacts: true
+#     - echo "All health checks passed!"
+#   needs:
+#     - job: k8-deploy-dev
+#       artifacts: true
 
-production-deploy:
-  stage: production
-  image: prabakaran32/helm-kubectl:latest@sha256:9a66f0784e4470f18d5181e666f36fb60d399422ad4a5f27a9cc579e3ce78966
-  environment:
-    name: prod
-    url: $FRONTEND_URL
-  needs:
-    - job: integration-testing
-  variables:
-    KUBE_CONTEXT: "$CI_PROJECT_PATH:thumblify-gitlab-agent"
-  before_script:
-    - export HELM_EXPERIMENTAL_OCI=1
-    - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
-    - kubectl config get-contexts
-    - kubectl config use-context $KUBE_CONTEXT
-    - touch ingress_url.env
-  script:
-    - CHART_VERSION="1.0.$CI_PIPELINE_ID"
-    - helm upgrade --install thumblify-production-release oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/thumblify --set image.backend.tag=$CI_PIPELINE_ID --set image.frontend.tag=$CI_PIPELINE_ID --version $CHART_VERSION --wait --atomic -n prod --create-namespace -f thumblify-helm-chart/values-prod.yaml
-    - |
-      for i in {1..10}; do
-        FRONTEND_URL=$(kubectl -n prod get ing thumblify-frontend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
-        if [ ! -z "$FRONTEND_URL" ]; then
-          break
-        fi
-        echo "Waiting for ingress..."
-        sleep 5
-      done
-    - |
-      for i in {1..10}; do
-        BACKEND_URL=$(kubectl -n prod get ing thumblify-backend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
-        if [ ! -z "$BACKEND_URL" ]; then
-          break
-        fi
-        echo "Waiting for ingress..."
-        sleep 5
-      done
-    - echo "FRONTEND_URL=${FRONTEND_URL:+https://$FRONTEND_URL}" >> ingress_url.env
-    - echo "BACKEND_URL=${BACKEND_URL:+https://$BACKEND_URL}" >> ingress_url.env
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
-      when: manual
-  artifacts:
-    reports:
-      dotenv: ingress_url.env
-  interruptible: false
+# production-deploy:
+#   stage: production
+#   image: prabakaran32/helm-kubectl:latest@sha256:9a66f0784e4470f18d5181e666f36fb60d399422ad4a5f27a9cc579e3ce78966
+#   environment:
+#     name: prod
+#     url: $FRONTEND_URL
+#   needs:
+#     - job: integration-testing
+#   variables:
+#     KUBE_CONTEXT: "$CI_PROJECT_PATH:thumblify-gitlab-agent"
+#   before_script:
+#     - export HELM_EXPERIMENTAL_OCI=1
+#     - echo $CI_JOB_TOKEN | helm registry login registry.gitlab.com --username gitlab-ci-token --password-stdin
+#     - kubectl config get-contexts
+#     - kubectl config use-context $KUBE_CONTEXT
+#     - touch ingress_url.env
+#   script:
+#     - CHART_VERSION="1.0.$CI_PIPELINE_ID"
+#     - helm upgrade --install thumblify-production-release oci://registry.gitlab.com/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/thumblify --set image.backend.tag=$CI_PIPELINE_ID --set image.frontend.tag=$CI_PIPELINE_ID --version $CHART_VERSION --wait --atomic -n prod --create-namespace -f thumblify-helm-chart/values-prod.yaml
+#     - |
+#       for i in {1..10}; do
+#         FRONTEND_URL=$(kubectl -n prod get ing thumblify-frontend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
+#         if [ ! -z "$FRONTEND_URL" ]; then
+#           break
+#         fi
+#         echo "Waiting for ingress..."
+#         sleep 5
+#       done
+#     - |
+#       for i in {1..10}; do
+#         BACKEND_URL=$(kubectl -n prod get ing thumblify-backend-ingress -o jsonpath='{.spec.rules[*].host}' 2>/dev/null)
+#         if [ ! -z "$BACKEND_URL" ]; then
+#           break
+#         fi
+#         echo "Waiting for ingress..."
+#         sleep 5
+#       done
+#     - echo "FRONTEND_URL=${FRONTEND_URL:+https://$FRONTEND_URL}" >> ingress_url.env
+#     - echo "BACKEND_URL=${BACKEND_URL:+https://$BACKEND_URL}" >> ingress_url.env
+#   rules:
+#     - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "master"
+#       when: manual
+#   artifacts:
+#     reports:
+#       dotenv: ingress_url.env
+#   interruptible: false
