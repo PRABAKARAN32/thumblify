@@ -254,6 +254,8 @@ dependency_scanning:
   needs:
     - job: frontend-test
     - job: backend-test
+  variables:
+    DS_PROJECT_PATH: "."
 
 docker-push-by-rename:
   stage: docker-push
