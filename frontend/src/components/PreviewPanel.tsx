@@ -11,14 +11,20 @@ const PreviewPanel = ({thumbnail, isLoading, aspectRatio} :
         '9:16': 'aspect-[9/16]',
     } as Record<AspectRatio, string>;
 
-    const onDownload = () => {
-        if (!thumbnail?.image_url) return;
-        const link = document.createElement('a');
-        link.href = thumbnail.image_url.replace('/upload', '/upload/fl_attachment/');
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-    }
+const onDownload = () => {
+    if (!thumbnail?.image_url) return;
+    
+    // Force HTTPS and insert fl_attachment
+    const secureUrl = thumbnail.image_url.replace(/^http:\/\//i, 'https://');
+    const downloadUrl = secureUrl.replace('/upload/', '/upload/fl_attachment/');
+    
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    link.download = thumbnail.title || 'thumbnail';  // 👈 also add filename
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+}
   return (
     <div className='relative mx-auto w-full max-w-2xl'>
         <div className={`relative overflow-hidden flex items-center justify-center ${aspectClasses[aspectRatio]}`}>
