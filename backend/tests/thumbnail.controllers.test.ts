@@ -128,8 +128,11 @@ describe('generateThumbnail', () => {
             save:        mockThumbnailSave,
         });
 
-        // Default: cloudinary upload succeeds
-        mockCloudinaryUpload.mockResolvedValue({ url: 'https://res.cloudinary.com/test/image.png' });
+        // Default: cloudinary upload succeeds with these URLs (both http and https to test the controller picks secure_url)
+        mockCloudinaryUpload.mockResolvedValue({ 
+            url: 'http://res.cloudinary.com/test/image.png',       // old http
+            secure_url: 'https://res.cloudinary.com/test/image.png' // https
+        });
 
         // Default: AI returns a valid base64 image
         mockGenerateContent.mockResolvedValue(makeAIResponse());

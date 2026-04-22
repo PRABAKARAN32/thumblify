@@ -182,7 +182,25 @@ kubectl port-forward svc/grafana 3001:80 -n monitoring
 
 Then open `http://localhost:3001` in the browser.
 
-## 🚀 CI/CD Pipeline (GitLab)
+## 🚀 CI/CD Pipeline (GitLab)🚀 From "just an app" to a production-ready system — here's what I built and learned.
+So a few weeks back, I came across a YouTube tutorial on building an AI thumbnail generator. Instead of just following along and calling it done, I thought — what if I actually deploy this thing properly?
+That one decision turned into one of the most hands-on learning experiences I've had.
+The app itself is called Thumblify — it generates thumbnails for YouTube, Instagram, and Facebook using AI. The frontend is React, backend is TypeScript, and it uses Gemini AI, Cloudinary, and MongoDB under the hood.
+But honestly? The app was just the starting point.
+The real challenge was everything that came after — making it actually production-ready.
+Here's what I worked on independently:
+🐳 Containerized everything with Docker
+🔁 Built a full CI/CD pipeline on GitLab — lint, test, build, security scan, helm package, deploy
+☸️ Deployed on Azure Kubernetes Service (AKS) with Helm charts
+🔐 Wired up Azure Key Vault with CSI driver for secrets management
+📊 Set up Prometheus + Grafana for monitoring
+And trust me — none of it went smoothly the first time 😅
+Kubernetes threw errors I'd never seen. The pipeline broke in places I didn't expect. Secrets management was a rabbit hole. But every failure was actually a lesson in disguise, and I came out the other side with a much clearer picture of how real-world deployments work.
+I'll just be posting breakdowns of the specific problems I hit and how I solved them in the upcoming days.
+🌐 Live demo: https://thumblify.prabakaran.tech
+💻 Source: https://gitlab.com/prabakaranabcabc/thumblify.git
+Would genuinely love feedback from anyone who's worked with AKS, GitLab CI, or Kubernetes in production. Always looking to improve! 🙌
+#DevOps #Kubernetes #Docker #GitLabCI #Azure #AKS #CICD #Helm #ReactJS #TypeScript #CloudNative #LearningInPublic #OpenToWork #SoftwareEngineering #BuildInPublic
 
 The pipeline runs automatically on every push. Here's what happens stage by stage:
 
