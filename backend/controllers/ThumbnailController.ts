@@ -1,44 +1,39 @@
 import { Request, Response } from "express";
 import Thumbnail from "../models/Thumbnail.js";
-import {
-  GenerateContentConfig,
-  HarmBlockThreshold,
-  HarmCategory,
-} from "@google/genai";
-import ai from "../configs/ai.js";
+import { generateImageWithCloudflare } from "../configs/ai.js";
 import path from "path";
 import fs from "fs";
 import { v2 as cloudinary } from "cloudinary";
 
 const stylePrompts = {
   "Bold & Graphic":
-    "eye-catching thumbnail, bold typography, vibrant colors, expressive facial reaction, dramatic lighting, high contrast, click-worthy composition, professional style",
+    "a bold, high-impact thumbnail with oversized typography, strong focal subject, dramatic lighting, vibrant contrast, cinematic composition, and a premium click-worthy design that feels energetic and professional",
   "Tech/Futuristic":
-    "futuristic thumbnail, sleek modern design, digital UI elements, glowing accents, holographic effects, cyber-tech aesthetic, sharp lighting, high-tech atmosphere",
+    "a sleek futuristic thumbnail featuring glowing UI elements, neon accents, modern cyber-tech aesthetics, sharp lighting, high-tech visual motifs, and a polished sci-fi atmosphere",
   Minimalist:
-    "minimalist thumbnail, clean layout, simple shapes, limited color palette, plenty of negative space, modern flat design, clear focal point",
+    "a clean minimalist thumbnail with a simple composition, strong negative space, limited color palette, clear focal point, modern flat design, and an elegant uncluttered layout",
   Photorealistic:
-    "photorealistic thumbnail, ultra-realistic lighting, natural skin tones, candid moment, DSLR-style photography, lifestyle realism, shallow depth of field",
+    "a photorealistic thumbnail with cinematic lighting, realistic textures, natural skin tones, authentic human emotion, shallow depth of field, and a lifestyle-style composition that feels immersive",
   Illustrated:
-    "illustrated thumbnail, custom digital illustration, stylized characters, bold outlines, vibrant colors, creative cartoon or vector art style",
+    "a vibrant illustrated thumbnail with stylized characters, bold outlines, rich colors, playful or dramatic visual storytelling, artistic texture, and a polished digital-art look",
 };
 
 const colorSchemeDescriptions = {
   vibrant:
-    "vibrant and energetic colors, high saturation, bold contrasts, eye-catching palette",
+    "a vibrant and energetic palette with high saturation, bold contrast, striking warm-cool color balance, and an eye-catching visual punch",
   sunset:
-    "warm sunset tones, orange pink and purple hues, soft gradients, cinematic glow",
+    "a cinematic sunset palette with orange, pink, and purple gradients, warm glow, soft shadows, and a premium editorial mood",
   forest:
-    "natural green tones, earthy colors, calm and organic palette, fresh atmosphere",
-  neon: "neon glow effects, electric blues and pinks, cyberpunk lighting, high contrast glow",
+    "a rich forest palette with earthy greens, deep natural tones, organic textures, calm depth, and a refreshing outdoor atmosphere",
+  neon: "a neon-lit palette with electric blue and pink highlights, glowing accents, cyberpunk energy, and high-contrast drama",
   purple:
-    "purple-dominant color palette, magenta and violet tones, modern and stylish mood",
+    "a purple-dominant palette with magenta and violet tones, modern elegance, stylish contrast, and a luxurious mood",
   monochrome:
-    "black and white color scheme, high contrast, dramatic lighting, timeless aesthetic",
+    "a monochrome palette with black, white, and grayscale tones, dramatic contrast, timeless sophistication, and striking simplicity",
   ocean:
-    "cool blue and teal tones, aquatic color palette, fresh and clean atmosphere",
+    "an ocean-inspired palette with cool blue and teal tones, crisp highlights, refreshing depth, and a clean aquatic mood",
   pastel:
-    "soft pastel colors, low saturation, gentle tones, calm and friendly aesthetic",
+    "a soft pastel palette with low saturation, gentle tones, airy gradients, and a calm, friendly, approachable feel",
 };
 export const generateThumbnail = async (req: Request, res: Response) => {
   try {
@@ -64,35 +59,7 @@ export const generateThumbnail = async (req: Request, res: Response) => {
       isGenerating: true,
     });
 
-    const model = process.env.GEMINI_API_MODEL || "gemini-3-pro-image-preview";
-    const generationConfig: GenerateContentConfig = {
-      maxOutputTokens: 32768,
-      temperature: 1,
-      topP: 0.95,
-      responseModalities: ["IMAGE"],
-      imageConfig: {
-        aspectRatio: aspect_ratio || "16:9",
-        imageSize: "1k",
-      },
-      safetySettings: [
-        {
-          category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
-          threshold: HarmBlockThreshold.OFF,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-          threshold: HarmBlockThreshold.OFF,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
-          threshold: HarmBlockThreshold.OFF,
-        },
-        {
-          category: HarmCategory.HARM_CATEGORY_HARASSMENT,
-          threshold: HarmBlockThreshold.OFF,
-        },
-      ],
-    };
+    const aspectRatio = aspect_ratio || "16:9";
 
     let prompt = `Create a ${stylePrompts[style as keyof typeof stylePrompts]} for: "${title}" `;
 
@@ -108,60 +75,12 @@ export const generateThumbnail = async (req: Request, res: Response) => {
         designed to maximize click-through rate. Make it bold, professional, and 
         impossibale to ignore`;
 
-    // Generate the image using AI Models
-
-    const response: any = await ai.models.generateContent({
-      model,
-      contents: [prompt],
-      config: generationConfig,
+    // Generate the image using Cloudflare Workers AI
+    const finalBuffer = await generateImageWithCloudflare(prompt, {
+      aspectRatio,
+      width: 1024,
+      height: 1024,
     });
-
-    // Check if the response is valid
-
-    if (!response?.candidates[0]?.content?.parts) {
-      throw new Error("Unexpected response");
-    }
-
-    const parts = response.candidates[0].content.parts;
-
-    let finalBuffer: Buffer | null = null;
-
-    for (const part of parts) {
-      const inlineData = part.inlineData;
-      if (!inlineData) continue;
-
-      const data = inlineData.data;
-
-      if (typeof data === "string") {
-        // base64 string
-        finalBuffer = Buffer.from(data, "base64");
-      } else if (Buffer.isBuffer(data)) {
-        // already a Buffer
-        finalBuffer = data;
-      } else if (data instanceof Uint8Array) {
-        // binary Uint8Array
-        finalBuffer = Buffer.from(data);
-      } else if (data?.data instanceof Uint8Array) {
-        // wrapped binary
-        finalBuffer = Buffer.from(data.data);
-      } else if (typeof data === "object" && data !== null) {
-        // Handle plain object with potential buffer data
-        if (data._buf && data._buf instanceof Uint8Array) {
-          finalBuffer = Buffer.from(data._buf);
-        } else if (Array.isArray(data)) {
-          finalBuffer = Buffer.from(data);
-        } else {
-          // Try to convert object to Uint8Array
-          console.log("Unexpected data format:", typeof data, data);
-          const values = Object.values(data);
-          if (values.length > 0 && typeof values[0] === "number") {
-            finalBuffer = Buffer.from(Object.values(data) as number[]);
-          }
-        }
-      }
-
-      if (finalBuffer) break; // Found valid data, exit loop
-    }
 
     const filename = `final-output-${Date.now()}.png`;
     const filepath = path.join("/tmp/images", filename);

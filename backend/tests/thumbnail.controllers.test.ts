@@ -9,7 +9,7 @@ const {
   mockThumbnailSave,
   mockThumbnailFindOneAndDelete,
   MockThumbnail,
-  mockGenerateContent,
+  mockGenerateImageWithCloudflare,
   mockCloudinaryUpload,
   mockFsWriteFileSync,
   mockFsMkdirSync,
@@ -35,7 +35,7 @@ const {
     mockThumbnailSave: save,
     mockThumbnailFindOneAndDelete: findOneAndDelete,
     MockThumbnail: { create, findOneAndDelete },
-    mockGenerateContent: vi.fn(),
+    mockGenerateImageWithCloudflare: vi.fn(),
     mockCloudinaryUpload: vi.fn(),
     mockFsWriteFileSync: vi.fn(),
     mockFsMkdirSync: vi.fn(),
@@ -48,9 +48,7 @@ const {
 vi.mock("../models/Thumbnail.js", () => ({ default: MockThumbnail }));
 
 vi.mock("../configs/ai.js", () => ({
-  default: {
-    models: { generateContent: mockGenerateContent },
-  },
+  generateImageWithCloudflare: mockGenerateImageWithCloudflare,
 }));
 
 vi.mock("cloudinary", () => ({
@@ -143,7 +141,9 @@ describe("generateThumbnail", () => {
     });
 
     // Default: AI returns a valid base64 image
-    mockGenerateContent.mockResolvedValue(makeAIResponse());
+    mockGenerateImageWithCloudflare.mockResolvedValue(
+      Buffer.from("fake-image-bytes"),
+    );
   });
 
   // ── Happy path ────────────────────────────────────────────────────────────
@@ -170,18 +170,14 @@ describe("generateThumbnail", () => {
 
     await generateThumbnail(req, res);
 
-    expect(mockGenerateContent).toHaveBeenCalledOnce();
+    expect(mockGenerateImageWithCloudflare).toHaveBeenCalledOnce();
 
-    const callArg = mockGenerateContent.mock.calls[0][0];
+    const [prompt, options] = mockGenerateImageWithCloudflare.mock.calls[0];
 
-    // The prompt array must include the title
-    expect(callArg.contents[0]).toContain(baseBody.title);
-
-    // The model name must match what the controller hardcodes
-    expect(callArg.model).toBe("gemini-3-pro-image-preview");
-
-    // Aspect ratio must be forwarded to the image config
-    expect(callArg.config.imageConfig.aspectRatio).toBe("16:9");
+    expect(prompt).toContain(baseBody.title);
+    expect(options).toEqual(
+      expect.objectContaining({ aspectRatio: "16:9" }),
+    );
   });
 
   it("writes the generated image to disk then uploads to Cloudinary", async () => {
@@ -264,7 +260,7 @@ describe("generateThumbnail", () => {
 
     await generateThumbnail(req, res);
 
-    const prompt = mockGenerateContent.mock.calls[0][0].contents[0] as string;
+    const prompt = mockGenerateImageWithCloudflare.mock.calls[0][0] as string;
     // The neon color scheme description should appear in the prompt
     expect(prompt).toContain("neon");
   });
@@ -278,7 +274,7 @@ describe("generateThumbnail", () => {
 
     await generateThumbnail(req, res);
 
-    const prompt = mockGenerateContent.mock.calls[0][0].contents[0] as string;
+    const prompt = mockGenerateImageWithCloudflare.mock.calls[0][0] as string;
     expect(prompt).toContain("Show a rocket ship launching");
   });
 
@@ -287,8 +283,8 @@ describe("generateThumbnail", () => {
   // AI API might return. Each variant must produce a valid Buffer.
 
   it("handles AI response data as a Buffer directly", async () => {
-    mockGenerateContent.mockResolvedValue(
-      makeAIResponse(Buffer.from("raw-buffer-bytes")),
+    mockGenerateImageWithCloudflare.mockResolvedValue(
+      Buffer.from("raw-buffer-bytes"),
     );
 
     const req: any = { body: baseBody, session: { userId: "user-123" } };
@@ -301,8 +297,8 @@ describe("generateThumbnail", () => {
   });
 
   it("handles AI response data as a Uint8Array", async () => {
-    mockGenerateContent.mockResolvedValue(
-      makeAIResponse(new Uint8Array([10, 20, 30, 40])),
+    mockGenerateImageWithCloudflare.mockResolvedValue(
+      Buffer.from([10, 20, 30, 40]),
     );
 
     const req: any = { body: baseBody, session: { userId: "user-123" } };
@@ -317,9 +313,9 @@ describe("generateThumbnail", () => {
   // ── Error paths ───────────────────────────────────────────────────────────
 
   it("returns 500 when the AI returns a response with no parts", async () => {
-    mockGenerateContent.mockResolvedValue({
-      candidates: [{ content: { parts: null } }],
-    });
+    mockGenerateImageWithCloudflare.mockRejectedValue(
+      new Error("Cloudflare AI response did not contain an image"),
+    );
 
     const req: any = { body: baseBody, session: { userId: "user-123" } };
     const res = mockRes();
@@ -328,12 +324,14 @@ describe("generateThumbnail", () => {
 
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith(
-      expect.objectContaining({ message: "Unexpected response" }),
+      expect.objectContaining({ message: "Cloudflare AI response did not contain an image" }),
     );
   });
 
   it("returns 500 when the AI call throws an error", async () => {
-    mockGenerateContent.mockRejectedValue(new Error("AI quota exceeded"));
+    mockGenerateImageWithCloudflare.mockRejectedValue(
+      new Error("AI quota exceeded"),
+    );
 
     const req: any = { body: baseBody, session: { userId: "user-123" } };
     const res = mockRes();
@@ -373,7 +371,7 @@ describe("generateThumbnail", () => {
   });
 
   it("does not write to disk or call Cloudinary when AI fails", async () => {
-    mockGenerateContent.mockRejectedValue(new Error("AI down"));
+    mockGenerateImageWithCloudflare.mockRejectedValue(new Error("AI down"));
 
     const req: any = { body: baseBody, session: { userId: "user-123" } };
     const res = mockRes();

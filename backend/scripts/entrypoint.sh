@@ -18,12 +18,20 @@ else
   echo "MONGODB_URI not found"
 fi
 
-# GEMINI_API_KEY
-if [ -f /etc/secrets/gemini-api-key ]; then
-  export GEMINI_API_KEY=$(cat /etc/secrets/gemini-api-key | tr -d '\n')
-  echo "Loaded GEMINI_API_KEY"
+# CLOUDFLARE_API_TOKEN
+if [ -f /etc/secrets/cloudflare-api-token ]; then
+  export CLOUDFLARE_API_TOKEN=$(cat /etc/secrets/cloudflare-api-token | tr -d '\n')
+  echo "Loaded CLOUDFLARE_API_TOKEN"
 else
-  echo "GEMINI_API_KEY not found"
+  echo "CLOUDFLARE_API_TOKEN not found"
+fi
+
+# CLOUDFLARE_ACCOUNT_ID
+if [ -f /etc/secrets/cloudflare-account-id ]; then
+  export CLOUDFLARE_ACCOUNT_ID=$(cat /etc/secrets/cloudflare-account-id | tr -d '\n')
+  echo "Loaded CLOUDFLARE_ACCOUNT_ID"
+else
+  echo "CLOUDFLARE_ACCOUNT_ID not found"
 fi
 
 # CLOUDINARY_URL
