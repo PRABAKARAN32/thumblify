@@ -249,4 +249,4 @@ CLOUDINARY_URL=your_cloudinary_url
 
 ## 🌐 Live Demo
 
-👉 [https://thumblify.prabakaran.tech](https://thumblify.prabakaran.tech)
+👉 [https://thumblify.prabakaran.work](https://thumblify.prabakaran.work)
